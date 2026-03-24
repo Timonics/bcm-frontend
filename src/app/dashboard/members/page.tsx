@@ -40,7 +40,7 @@ export default function MembersPage() {
           lineHeight: 1.6,
         }}
       >
-        Member management features to be prototyped and integerated by bro viktor.
+        Member management features to be prototyped and integerated by bro micheal.
       </p>
       <span
         style={{
