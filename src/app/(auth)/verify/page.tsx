@@ -100,17 +100,17 @@ export default function VerifyPage() {
   const [isVerifying, setIsVerifying] = useState(false);
 
   /**
-   * Email address shown in the success banner.
-   * Read from localStorage — set during login flow.
-   * Falls back to empty string if not found.
-   */
-  const [email, setEmail] = useState("");
+ * Email address shown in the success banner.
+ * Read directly from localStorage on render —
+ * no useEffect needed since this is client-only.
+ * Falls back to empty string if not found.
+ */
+const email =
+  typeof window !== "undefined"
+    ? localStorage.getItem("verifyEmail") || ""
+    : "";
 
-  useEffect(() => {
-    /** Read the email from localStorage on mount */
-    const storedEmail = localStorage.getItem("verifyEmail") || "";
-    setEmail(storedEmail);
-  }, []);
+  
 
   /**
    * handleCodeChange
