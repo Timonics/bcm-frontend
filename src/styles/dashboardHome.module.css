@@ -469,3 +469,25 @@
     padding: 28px;
   }
 }
+
+/* =============================================
+   RESPONSIVE — below 480px (small mobile)
+   Stats and actions go single column
+   ============================================= */
+@media (max-width: 479px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .actionsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcomeStats {
+    grid-template-columns: 1fr;
+  }
+
+  .statValue {
+    font-size: 26px;
+  }
+}

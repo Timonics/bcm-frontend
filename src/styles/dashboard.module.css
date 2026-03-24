@@ -602,3 +602,22 @@
     display: none !important;
   }
 }
+
+
+/* =============================================
+   RESPONSIVE — below 480px (small mobile)
+   Reduce main content padding on very small screens
+   ============================================= */
+@media (max-width: 479px) {
+  .main {
+    padding: 16px 12px;
+  }
+
+  .header {
+    padding: 0 12px;
+  }
+
+  .headerTitle {
+    font-size: 18px;
+  }
+}
