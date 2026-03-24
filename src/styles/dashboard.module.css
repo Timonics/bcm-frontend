@@ -27,7 +27,9 @@
   height: 100vh;
   width: 280px;
   background: #ffffff;
-  border-right: 1px solid #EDF1F7;
+  border-right: 2px solid #EDF1F7;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08),
+              2px 0 8px rgba(0, 154, 244, 0.04);
   display: flex;
   flex-direction: column;
   z-index: 40;
@@ -36,19 +38,9 @@
   overflow-x: hidden;
 }
 
-/* Sidebar hidden off-screen on mobile by default */
-.sidebarHidden {
-  transform: translateX(-100%);
-}
-
-/* Sidebar visible — used on mobile when open */
-.sidebarVisible {
-  transform: translateX(0);
-}
-
 /* =============================================
    SIDEBAR HEADER
-   Logo image + church name + branch + close btn
+   Logo image + church name + branch
    ============================================= */
 .sidebarHeader {
   display: flex;
@@ -67,10 +59,10 @@
   min-width: 0;
 }
 
-/* Logo image container — white rounded square */
+/* Logo image container */
 .sidebarLogoBox {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
   background: #EEF4FF;
   display: flex;
@@ -80,14 +72,12 @@
   overflow: hidden;
 }
 
-/* Logo image itself */
 .sidebarLogoImg {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-/* Church name and branch stacked */
 .sidebarBrandText {
   display: flex;
   flex-direction: column;
@@ -95,7 +85,6 @@
   min-width: 0;
 }
 
-/* Church name — bold dark */
 .sidebarChurchName {
   font-size: 14px;
   font-weight: 700;
@@ -107,7 +96,6 @@
   text-overflow: ellipsis;
 }
 
-/* Branch — small muted */
 .sidebarChurchBranch {
   font-size: 11px;
   color: #8F9BB3;
@@ -117,7 +105,7 @@
   text-overflow: ellipsis;
 }
 
-/* Close button — mobile only, closes the sidebar */
+/* Close button — MOBILE ONLY */
 .sidebarCloseBtn {
   display: flex;
   align-items: center;
@@ -139,8 +127,54 @@
 }
 
 /* =============================================
+   SIDEBAR TOGGLE BUTTON — DESKTOP ONLY
+   Arrow icon pinned to the right edge of the sidebar.
+   Rotates smoothly when sidebar collapses/expands.
+   ============================================= */
+.sidebarToggleBtn {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: -16px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #EDF1F7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 50;
+  color: #8F9BB3;
+  transition: background 0.15s ease,
+              border-color 0.15s ease,
+              color 0.15s ease,
+              box-shadow 0.15s ease;
+}
+
+.sidebarToggleBtn:hover {
+  background: #EEF4FF;
+  border-color: #009AF4;
+  color: #009AF4;
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.2);
+}
+
+/* Arrow icon inside toggle button.
+   Rotates 180deg when sidebar is collapsed. */
+.toggleArrow {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+/* Rotated state — points right when sidebar is collapsed */
+.toggleArrowRotated {
+  transform: rotate(180deg);
+}
+
+/* =============================================
    SIDEBAR NAV
-   Scrollable list of navigation items
    ============================================= */
 .sidebarNav {
   flex: 1;
@@ -151,7 +185,6 @@
   overflow-y: auto;
 }
 
-/* Single nav item button */
 .navItem {
   display: flex;
   align-items: center;
@@ -177,7 +210,6 @@
   color: #222B45;
 }
 
-/* Active nav item — filled blue pill */
 .navItemActive {
   background: #009AF4;
   color: #ffffff;
@@ -189,45 +221,74 @@
   color: #ffffff;
 }
 
-/* Icon inside nav item */
 .navItemIcon {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
 
-/* Nav item label text */
 .navItemLabel {
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: opacity 0.2s ease, width 0.2s ease;
+}
+
+/* =============================================
+   COLLAPSED SIDEBAR STATE — DESKTOP
+   Icons only, labels hidden, width 72px
+   ============================================= */
+.sidebarCollapsed {
+  width: 72px;
+}
+
+/* Hide labels when sidebar is collapsed */
+.sidebarCollapsed .navItemLabel {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* Hide church name text when collapsed */
+.sidebarCollapsed .sidebarBrandText {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* Center nav items when collapsed */
+.sidebarCollapsed .navItem {
+  justify-content: center;
+  padding: 10px;
+}
+
+/* Hide close button when collapsed */
+.sidebarCollapsed .sidebarCloseBtn {
+  display: none;
 }
 
 /* =============================================
    MOBILE OVERLAY
-   Dark blurred backdrop behind open sidebar.
-   Clicking it closes the sidebar.
+   Blurred dark backdrop behind open sidebar.
    ============================================= */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 30;
   display: none;
 }
 
-/* Overlay visible when sidebar is open on mobile */
 .overlayVisible {
   display: block;
 }
 
 /* =============================================
    CONTENT AREA
-   Everything to the right of the sidebar.
-   Flex column: header on top, main below.
+   Right side — header on top, main below.
    ============================================= */
 .contentArea {
   flex: 1;
@@ -238,10 +299,13 @@
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Content area shifts when sidebar is collapsed */
+.contentAreaCollapsed {
+  margin-left: 72px;
+}
+
 /* =============================================
    HEADER
-   Sticky top bar — white, border bottom.
-   Hamburger menu + page title + notifications + avatar.
    ============================================= */
 .header {
   position: sticky;
@@ -257,14 +321,12 @@
   flex-shrink: 0;
 }
 
-/* Left side of header — hamburger + page title */
 .headerLeft {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-/* Hamburger menu button — shows on mobile */
 .hamburgerBtn {
   display: none;
   align-items: center;
@@ -284,7 +346,6 @@
   color: #222B45;
 }
 
-/* Page title in header */
 .headerTitle {
   font-size: 22px;
   font-weight: 700;
@@ -292,7 +353,6 @@
   margin: 0;
 }
 
-/* Right side of header — notifications + admin info */
 .headerRight {
   display: flex;
   align-items: center;
@@ -301,13 +361,11 @@
 
 /* =============================================
    NOTIFICATION BELL
-   Bell icon with red unread count badge.
    ============================================= */
 .notifWrapper {
   position: relative;
 }
 
-/* Bell button */
 .notifBtn {
   display: flex;
   align-items: center;
@@ -330,7 +388,6 @@
   color: #009AF4;
 }
 
-/* Red unread count badge on bell */
 .notifBadge {
   position: absolute;
   top: -4px;
@@ -350,8 +407,6 @@
 
 /* =============================================
    NOTIFICATION DROPDOWN
-   Panel that appears below the bell button.
-   Closes when clicking outside.
    ============================================= */
 .notifDropdown {
   position: absolute;
@@ -367,7 +422,6 @@
   overflow: hidden;
 }
 
-/* Dropdown header — "Notifications" title */
 .notifDropdownHeader {
   padding: 16px 20px 12px;
   border-bottom: 1px solid #EDF1F7;
@@ -386,13 +440,11 @@
   margin: 0;
 }
 
-/* Scrollable list of notification items */
 .notifList {
   max-height: 320px;
   overflow-y: auto;
 }
 
-/* Single notification row */
 .notifItem {
   display: flex;
   align-items: flex-start;
@@ -411,7 +463,6 @@
   border-bottom: none;
 }
 
-/* Colored icon box per notification */
 .notifItemIcon {
   width: 36px;
   height: 36px;
@@ -422,7 +473,6 @@
   flex-shrink: 0;
 }
 
-/* Text content of notification */
 .notifItemContent {
   flex: 1;
   min-width: 0;
@@ -451,7 +501,6 @@
   gap: 4px;
 }
 
-/* Blue unread dot on right of notification */
 .notifUnreadDot {
   width: 8px;
   height: 8px;
@@ -461,7 +510,6 @@
   margin-top: 4px;
 }
 
-/* "View All Notifications" footer button */
 .notifDropdownFooter {
   padding: 12px 20px;
   border-top: 1px solid #EDF1F7;
@@ -491,7 +539,6 @@
 
 /* =============================================
    ADMIN INFO
-   Name + role text + avatar circle on far right
    ============================================= */
 .adminInfo {
   display: none;
@@ -513,7 +560,6 @@
   margin: 0;
 }
 
-/* Blue circle avatar with initial letter */
 .adminAvatar {
   width: 40px;
   height: 40px;
@@ -526,12 +572,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 /* =============================================
    MAIN CONTENT
-   Scrollable content area below header.
-   Children render here.
    ============================================= */
 .main {
   flex: 1;
@@ -541,7 +586,6 @@
 
 /* =============================================
    RESPONSIVE — md (768px+)
-   Show admin info text, adjust padding
    ============================================= */
 @media (min-width: 768px) {
   .adminInfo {
@@ -551,25 +595,48 @@
 
 /* =============================================
    RESPONSIVE — below lg (1024px)
-   Sidebar hidden by default, hamburger shows,
-   content area takes full width
+   Mobile: sidebar hidden, hamburger shows,
+   no desktop toggle button
    ============================================= */
 @media (max-width: 1023px) {
   .sidebar {
     transform: translateX(-100%);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    /* Reset collapsed state on mobile */
+    width: 280px !important;
   }
 
   .sidebarVisible {
     transform: translateX(0);
   }
 
+  /* Force show all labels on mobile */
+  .sidebarCollapsed .navItemLabel {
+    opacity: 1;
+    width: auto;
+  }
+
+  .sidebarCollapsed .sidebarBrandText {
+    opacity: 1;
+    width: auto;
+  }
+
+  .sidebarCollapsed .navItem {
+    justify-content: flex-start;
+    padding: 10px 14px;
+  }
+
   .contentArea {
-    margin-left: 0;
+    margin-left: 0 !important;
   }
 
   .hamburgerBtn {
     display: flex;
+  }
+
+  /* Hide desktop toggle on mobile */
+  .sidebarToggleBtn {
+    display: none !important;
   }
 
   .overlay {
@@ -583,15 +650,17 @@
 
 /* =============================================
    RESPONSIVE — lg (1024px+)
-   Sidebar always visible, content has margin
+   Desktop: sidebar always visible,
+   toggle arrow button shows at sidebar edge
    ============================================= */
 @media (min-width: 1024px) {
   .sidebar {
     transform: translateX(0) !important;
   }
 
-  .contentArea {
-    margin-left: 280px;
+  /* Show the desktop toggle arrow button */
+  .sidebarToggleBtn {
+    display: flex;
   }
 
   .hamburgerBtn {
@@ -601,12 +670,15 @@
   .overlay {
     display: none !important;
   }
+
+  /* Hide mobile close button on desktop */
+  .sidebarCloseBtn {
+    display: none;
+  }
 }
 
-
 /* =============================================
-   RESPONSIVE — below 480px (small mobile)
-   Reduce main content padding on very small screens
+   RESPONSIVE — below 480px
    ============================================= */
 @media (max-width: 479px) {
   .main {
