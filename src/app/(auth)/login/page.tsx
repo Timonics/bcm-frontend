@@ -7,7 +7,6 @@
  * Fields: email, password (with show/hide), role select.
  * Uses useAuth hook for login mutation.
  * Navigates to /dashboard/welcome on success.
- * Navigates to /auth/verify if 2FA is required (future).
  */
 
 import { useState } from "react";
@@ -34,46 +33,42 @@ import { churchInfo } from "@/data/church-info";
 import { useAuth } from "@/hooks/useAuth";
 import styles from "@/styles/login.module.css";
 
-/** Card enters from y:50 scale:0.9 opacity:0 */
+/** Card enters from y:50 scale:0.95 opacity:0 on page load */
 const cardAnim = {
   initial: { y: 50, opacity: 0, scale: 0.95 },
   animate: { y: 0, opacity: 1, scale: 1 },
   transition: { duration: 0.5, ease: "easeOut" } as Transition,
 };
 
-/** Back button slides in from the left */
+/** Back button slides in from x:-30 opacity:0 */
 const backAnim = {
   initial: { x: -30, opacity: 0 },
   animate: { x: 0, opacity: 1 },
   transition: { duration: 0.5, delay: 0.1, ease: "easeOut" } as Transition,
 };
 
-/** Logo spins in from rotate:-180 scale:0 */
+/** Logo spins in from rotate:-180 scale:0 opacity:0 */
 const logoAnim = {
   initial: { rotate: -180, scale: 0, opacity: 0 },
   animate: { rotate: 0, scale: 1, opacity: 1 },
-  transition: {
-    duration: 0.6,
-    delay: 0.3,
-    ease: "easeOut",
-  } as Transition,
+  transition: { duration: 0.6, delay: 0.3, ease: "easeOut" } as Transition,
 };
 
-/** Title fades up from y:16 */
+/** Title and subtitle fade up from y:16 opacity:0 */
 const titleAnim = {
   initial: { y: 16, opacity: 0 },
   animate: { y: 0, opacity: 1 },
   transition: { duration: 0.5, delay: 0.4, ease: "easeOut" } as Transition,
 };
 
-/** Form fades up from y:16 */
+/** Form fields fade up from y:16 opacity:0 */
 const formAnim = {
   initial: { y: 16, opacity: 0 },
   animate: { y: 0, opacity: 1 },
   transition: { duration: 0.5, delay: 0.5, ease: "easeOut" } as Transition,
 };
 
-/** Error banner slides in from y:-10 */
+/** Error banner slides in from y:-10 opacity:0 */
 const errorAnim = {
   initial: { y: -10, opacity: 0 },
   animate: { y: 0, opacity: 1 },
@@ -82,7 +77,8 @@ const errorAnim = {
 
 /**
  * ChurchLogoWhite
- * White variant of the church SVG — used on blue backgrounds.
+ * Custom SVG church icon with white stroke.
+ * Used on blue/dark backgrounds.
  */
 function ChurchLogoWhite() {
   return (
@@ -97,100 +93,122 @@ function ChurchLogoWhite() {
       strokeLinejoin="round"
       aria-label="Church logo"
     >
+      {/* Cross vertical bar */}
       <line x1="20" y1="2" x2="20" y2="10" />
+      {/* Cross horizontal bar */}
       <line x1="16.5" y1="5" x2="23.5" y2="5" />
+      {/* Roof left slope */}
       <line x1="7" y1="18" x2="20" y2="10" />
+      {/* Roof right slope */}
       <line x1="33" y1="18" x2="20" y2="10" />
+      {/* Building left wall */}
       <line x1="7" y1="18" x2="7" y2="38" />
+      {/* Building right wall */}
       <line x1="33" y1="18" x2="33" y2="38" />
+      {/* Building base */}
       <line x1="7" y1="38" x2="33" y2="38" />
+      {/* Left arch window */}
       <path d="M12 28 Q12 24 15 24 Q18 24 18 28 L18 30 L12 30 Z" />
+      {/* Right arch window */}
       <path d="M22 28 Q22 24 25 24 Q28 24 28 28 L28 30 L22 30 Z" />
+      {/* Arched front door */}
       <path d="M16 38 L16 33 Q16 29 20 29 Q24 29 24 33 L24 38" />
     </svg>
   );
 }
 
 export default function LoginPage() {
-  /** Router for programmatic navigation */
+  /** Router instance for programmatic navigation */
   const router = useRouter();
 
-  /** useAuth hook — provides login mutation and loading state */
+  /** useAuth hook — login mutation and loading state */
   const { login, isLoggingIn } = useAuth();
 
-  /** Form field state */
+  /** Email input state */
   const [email, setEmail] = useState("");
+
+  /** Password input state */
   const [password, setPassword] = useState("");
+
+  /** Role select state — UI only, not sent to backend */
   const [role, setRole] = useState("");
 
-  /** Controls password visibility toggle */
+  /** Toggles password field between text and password type */
   const [showPassword, setShowPassword] = useState(false);
 
-  /** Local error message state — shown in red banner */
+  /** Local error message — displayed in the red error banner */
   const [error, setError] = useState("");
 
   /**
    * handleSubmit
-   * Validates all fields before calling the login mutation.
-   * Role is UI-only — not sent to backend.
-   * Backend team owns session and token management.
+   * Runs client-side validation before calling login.
+   * Role is UI-only — backend determines role from token.
+   * Only email and password are sent to the backend.
    */
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    /** Validate all fields are filled */
+    /** Check all fields are filled */
     if (!email || !password || !role) {
       setError("Please fill in all required fields.");
       return;
     }
 
-    /** Validate email format */
+    /** Validate email format with regex */
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       setError("Please enter a valid email address.");
       return;
     }
 
-    /** Validate password minimum length */
+    /** Enforce minimum password length */
     if (password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
     }
 
-    /** Call login mutation — only email and password sent to backend */
+    /**
+     * Call login mutation.
+     * On success: useAuth redirects to /dashboard/welcome
+     * and stores adminName in localStorage for greeting.
+     * On error: useAuth shows a sonner toast automatically.
+     */
     login({ email, password });
   };
 
   return (
     /**
      * PAGE WRAPPER
-     * Full viewport, gradient background,
-     * overflow hidden to contain ambient orbs
+     * Full viewport, gradient bg matching home page.
+     * overflow:hidden contains the ambient orbs.
      */
     <div className={styles.pageWrapper}>
 
       {/**
        * BACKGROUND AMBIENT ORBS
-       * Same soft blue glow as the home page.
-       * Pointer-events none — never blocks clicks.
+       * Decorative blurred circles — same as home page.
+       * pointer-events:none so they never block clicks.
        */}
       <div className={styles.bgOrbs}>
+        {/* Top-right soft blue ambient orb */}
         <div className={styles.orbTopRight} />
+        {/* Bottom-left primary blue ambient orb */}
         <div className={styles.orbBottomLeft} />
       </div>
 
       {/**
        * CONTENT WRAPPER
-       * Centers card vertically and horizontally.
-       * Flex column so back button sits above card.
+       * Centers everything vertically and horizontally.
+       * Flex column so back button sits above the card.
        */}
       <div className={styles.contentWrapper}>
 
         {/**
          * BACK BUTTON ROW
-         * "← Back to Home" — routes back to landing page.
-         * Aligned to max-width of the card below it.
+         * "← Back to Home" ghost button.
+         * Aligned to the same max-width as the card.
+         * Slides in from x:-30 on page load.
          */}
         <motion.div
           initial={backAnim.initial}
@@ -210,8 +228,8 @@ export default function LoginPage() {
 
         {/**
          * LOGIN CARD
-         * White rounded card — main auth content.
-         * Enters from y:50 scale:0.95 on page load.
+         * White rounded card — main auth container.
+         * Enters from y:50 scale:0.95 opacity:0 on load.
          */}
         <motion.div
           initial={cardAnim.initial}
@@ -222,14 +240,16 @@ export default function LoginPage() {
 
           {/**
            * CARD HEADER
-           * Logo + title + subtitle stacked centered.
+           * Blue logo box + "Admin Login" title +
+           * church name/branch subtitle. All centered.
            */}
           <div className={styles.cardHeader}>
 
             {/**
              * LOGO BOX
-             * Blue rounded square with white church SVG.
-             * Spins in from rotate:-180 scale:0.
+             * Blue gradient rounded square.
+             * Spins in from rotate:-180 scale:0 on load.
+             * Contains white church SVG icon.
              */}
             <motion.div
               initial={logoAnim.initial}
@@ -241,8 +261,7 @@ export default function LoginPage() {
             </motion.div>
 
             {/**
-             * TITLE & SUBTITLE
-             * "Admin Login" + church name/branch below.
+             * TITLE + SUBTITLE
              * Fades up from y:16 at delay 0.4s.
              */}
             <motion.div
@@ -260,8 +279,8 @@ export default function LoginPage() {
 
           {/**
            * ERROR BANNER
-           * Only shown when error state is not empty.
-           * Slides in from y:-10 with animation.
+           * Only renders when error state has content.
+           * Slides in from y:-10 with spring animation.
            */}
           {error && (
             <motion.div
@@ -277,8 +296,8 @@ export default function LoginPage() {
 
           {/**
            * LOGIN FORM
-           * Email → Password → Role → Submit button.
-           * Fades up from y:16 at delay 0.5s.
+           * Email → Password (with toggle) → Role → Submit.
+           * Entire form fades up from y:16 at delay 0.5s.
            */}
           <motion.form
             initial={formAnim.initial}
@@ -289,7 +308,11 @@ export default function LoginPage() {
             noValidate
           >
 
-            {/** EMAIL FIELD */}
+            {/**
+             * EMAIL FIELD
+             * Standard email input with Mail icon on left.
+             * font-size 16px — prevents iOS zoom on focus.
+             */}
             <div className={styles.fieldGroup}>
               <label htmlFor="email" className={styles.fieldLabel}>
                 Email Address
@@ -310,7 +333,12 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/** PASSWORD FIELD with show/hide toggle */}
+            {/**
+             * PASSWORD FIELD
+             * Lock icon on left, Eye/EyeOff toggle on right.
+             * Toggle switches input type text ↔ password.
+             * font-size 16px — prevents iOS zoom on focus.
+             */}
             <div className={styles.fieldGroup}>
               <label htmlFor="password" className={styles.fieldLabel}>
                 Password
@@ -329,9 +357,9 @@ export default function LoginPage() {
                   required
                 />
                 {/**
-                 * PASSWORD TOGGLE BUTTON
-                 * Switches between text and password input type.
-                 * Eye / EyeOff icon from lucide-react.
+                 * PASSWORD VISIBILITY TOGGLE
+                 * tabIndex:-1 so tab order skips this button.
+                 * Uses Eye icon when hidden, EyeOff when visible.
                  */}
                 <button
                   type="button"
@@ -350,49 +378,71 @@ export default function LoginPage() {
 
             {/**
              * ROLE SELECT FIELD
-             * UI-only — helps identify the user's intent.
-             * Role value is NOT sent to the backend.
-             * Backend determines actual role from the token.
+             * UI-only — not sent to backend.
+             * Backend derives role from the auth token.
+             * Uses shadcn Select with Radix under the hood.
+             * User icon positioned absolutely on the left.
              */}
             <div className={styles.fieldGroup}>
               <label htmlFor="role" className={styles.fieldLabel}>
                 Role
               </label>
               <div className={styles.selectWrapper}>
+                {/* Left icon — positioned absolute in CSS */}
                 <User className={styles.inputIcon} aria-hidden="true" />
                 <Select
                   value={role}
                   onValueChange={setRole}
                   disabled={isLoggingIn}
-                  required
                 >
                   <SelectTrigger
                     id="role"
                     className={styles.selectTrigger}
+                    style={{ paddingLeft: "44px" }}
                   >
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
                   <SelectContent>
+                    {/* Super Admin — red dot indicator */}
                     <SelectItem value="super-admin">
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}>
                         <span className={`${styles.roleDot} ${styles.roleDotRed}`} />
                         Super Admin
                       </div>
                     </SelectItem>
+                    {/* Admin — orange dot indicator */}
                     <SelectItem value="admin">
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}>
                         <span className={`${styles.roleDot} ${styles.roleDotOrange}`} />
                         Admin
                       </div>
                     </SelectItem>
+                    {/* Leadership — blue dot indicator */}
                     <SelectItem value="leadership">
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}>
                         <span className={`${styles.roleDot} ${styles.roleDotBlue}`} />
                         Leadership
                       </div>
                     </SelectItem>
+                    {/* Viewer — green dot indicator */}
                     <SelectItem value="viewer">
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}>
                         <span className={`${styles.roleDot} ${styles.roleDotGreen}`} />
                         Viewer
                       </div>
@@ -404,8 +454,9 @@ export default function LoginPage() {
 
             {/**
              * SUBMIT BUTTON
-             * Shows spinner + "Signing In..." when loading.
-             * Disabled during loading state.
+             * Full width, blue, 52px tall.
+             * Shows Loader spinner + "Signing In..." when loading.
+             * Disabled while isLoggingIn is true.
              */}
             <button
               type="submit"
@@ -429,7 +480,8 @@ export default function LoginPage() {
 
           {/**
            * CARD FOOTER NOTE
-           * Divider + 2FA note below the form.
+           * Thin divider then centered muted 2FA note.
+           * Reassures user that login is secure.
            */}
           <div className={styles.cardFooter}>
             <p className={styles.cardFooterNote}>
@@ -441,7 +493,8 @@ export default function LoginPage() {
 
         {/**
          * HELP TEXT
-         * Below the card — contact system admin.
+         * Sits below the card.
+         * Directs users to contact their system admin.
          */}
         <p className={styles.helpText}>
           Need help? Contact your system administrator
