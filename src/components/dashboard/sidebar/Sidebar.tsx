@@ -22,6 +22,7 @@ import { X, ChevronLeft } from "lucide-react";
 import { churchInfo } from "@/data/church-info";
 import SidebarNav from "./SidebarNav";
 import styles from "@/styles/dashboard.module.css";
+import Image from "next/image";
 
 /** Cloudinary URL for the church logo */
 const LOGO_URL =
@@ -106,10 +107,12 @@ export default function Sidebar({
              * Shows church logo from Cloudinary.
              */}
             <div className={styles.sidebarLogoBox}>
-              <img
+              <Image
                 src={LOGO_URL}
                 alt={`${churchInfo.name} logo`}
                 className={styles.sidebarLogoImg}
+                width={40}
+                height={40}
               />
             </div>
 
