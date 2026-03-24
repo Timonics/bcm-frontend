@@ -27,7 +27,6 @@ import styles from "@/styles/welcome.module.css";
 
 /**
  * PARTICLES CONFIG
- * Fixed positions — no Math.random() at module level.
  * Random values must be fixed to avoid hydration mismatch
  * between server render and client render.
  */
