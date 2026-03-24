@@ -1,0 +1,471 @@
+/* =============================================
+   DASHBOARD HOME PAGE
+   Styles for all components on the dashboard
+   home page. Each section is a white card.
+   ============================================= */
+
+/* =============================================
+   PAGE WRAPPER
+   Scrollable content area for the home page.
+   Light gray background inherited from layout.
+   ============================================= */
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* =============================================
+   STATS GRID
+   2 columns on mobile, 4 on desktop.
+   Top section of the dashboard home.
+   ============================================= */
+.statsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Single stat card — white rounded card */
+.statCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.statCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+/* Top row inside stat card — icon left, badge right */
+.statCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* Colored rounded icon box */
+.statIconBox {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Trend badge — small pill showing change */
+.trendBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Stat label — muted small text */
+.statLabel {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* Stat value — large bold number */
+.statValue {
+  font-size: 28px;
+  font-weight: 800;
+  color: #222B45;
+  margin: 0;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+/* =============================================
+   WELCOME CARD
+   Greeting card with mini stats below.
+   ============================================= */
+.welcomeCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.welcomeTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0 0 6px 0;
+}
+
+.welcomeSubtitle {
+  font-size: 14px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* Horizontal divider line */
+.welcomeDivider {
+  height: 1px;
+  background: #EDF1F7;
+  margin: 16px 0;
+}
+
+.welcomeDesc {
+  font-size: 14px;
+  color: #8F9BB3;
+  line-height: 1.7;
+  margin: 0 0 16px 0;
+}
+
+/* Two mini stat boxes side by side */
+.welcomeStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Single mini stat box */
+.welcomeStatBox {
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.welcomeStatLabel {
+  font-size: 12px;
+  color: #8F9BB3;
+  margin: 0 0 6px 0;
+}
+
+.welcomeStatValue {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+/* =============================================
+   SECTION CARD
+   Reusable white card for Quick Actions,
+   Alerts, and Recent Activity sections.
+   ============================================= */
+.sectionCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Section header row — title/subtitle + optional action */
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Section title with optional icon */
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0 0 4px 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Section subtitle — muted description */
+.sectionSubtitle {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* "View All" button in section header */
+.viewAllBtn {
+  background: none;
+  border: none;
+  color: #009AF4;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.viewAllBtn:hover {
+  color: #0086d6;
+}
+
+/* =============================================
+   QUICK ACTIONS GRID
+   4 columns on desktop, 2 on mobile.
+   ============================================= */
+.actionsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Single action card — clickable centered card */
+.actionCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 12px;
+  background: #F7F9FC;
+  border: 1px solid #EDF1F7;
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease,
+              border-color 0.15s ease,
+              transform 0.15s ease,
+              box-shadow 0.15s ease;
+}
+
+.actionCard:hover {
+  background: #EEF4FF;
+  border-color: #009AF4;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.1);
+}
+
+/* Colored icon box inside action card */
+.actionIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Action label text */
+.actionLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #222B45;
+  margin: 0;
+  text-align: center;
+}
+
+/* =============================================
+   ALERTS LIST
+   Stacked alert cards with tinted backgrounds.
+   ============================================= */
+.alertsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Single alert card */
+.alertCard {
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid #EDF1F7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Top row: icon + title + badge */
+.alertTopRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Colored icon box for alert */
+.alertIconBox {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Title + badge row */
+.alertTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+
+/* Alert title text */
+.alertTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0;
+}
+
+/* Priority badge pill */
+.priorityBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* Alert description paragraph */
+.alertDesc {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Alert footer: time left, action button right */
+.alertFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Timestamp with clock icon */
+.alertTime {
+  font-size: 12px;
+  color: #C5CEE0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Action button on alert card */
+.alertActionBtn {
+  background: #ffffff;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 8px;
+  color: #222B45;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease,
+              background 0.15s ease,
+              color 0.15s ease;
+  white-space: nowrap;
+}
+
+.alertActionBtn:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+  color: #009AF4;
+}
+
+/* =============================================
+   RECENT ACTIVITY LIST
+   Stacked rows with icon + text + time.
+   ============================================= */
+.activityList {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Single activity row */
+.activityItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+/* Colored icon box for activity */
+.activityIconBox {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Activity text block */
+.activityContent {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Activity title */
+.activityTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222B45;
+  margin: 0 0 3px 0;
+}
+
+/* Activity description */
+.activityDesc {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0 0 4px 0;
+}
+
+/* Activity relative time */
+.activityTime {
+  font-size: 12px;
+  color: #C5CEE0;
+  margin: 0;
+}
+
+/* =============================================
+   RESPONSIVE — md (768px+)
+   Stats go 4 columns, actions go 4 columns
+   ============================================= */
+@media (min-width: 768px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .actionsGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .statValue {
+    font-size: 32px;
+  }
+}
+
+/* =============================================
+   RESPONSIVE — lg (1024px+)
+   More padding, larger cards
+   ============================================= */
+@media (min-width: 1024px) {
+  .statCard {
+    padding: 24px;
+  }
+
+  .welcomeCard {
+    padding: 28px;
+  }
+
+  .sectionCard {
+    padding: 28px;
+  }
+}
