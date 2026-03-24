@@ -1,0 +1,403 @@
+/* =============================================
+   PAGE WRAPPER
+   Full viewport, deep blue gradient background.
+   This is the post-login welcome/success screen.
+   ============================================= */
+.pageWrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #009AF4 0%, #2563eb 50%, #1d4ed8 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* =============================================
+   BACKGROUND ANIMATED ORBS
+   Two large blurred rotating circles that create
+   the dynamic water-like background effect.
+   Pointer-events none — never blocks clicks.
+   ============================================= */
+.bgOrbs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Top-left large white orb — rotates slowly */
+.orbTopLeft {
+  position: absolute;
+  top: -100px;
+  left: 20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+/* Bottom-right blue-300 orb — counter rotates */
+.orbBottomRight {
+  position: absolute;
+  bottom: -100px;
+  right: 20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(147,197,253,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+/* =============================================
+   FLOATING PARTICLES
+   20 small white dots scattered randomly.
+   Each animated individually via framer-motion.
+   ============================================= */
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* =============================================
+   BOTTOM WAVE SVG
+   Animated SVG wave pinned to the bottom.
+   Creates the water-like flowing effect.
+   ============================================= */
+.bottomWave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* =============================================
+   CONTENT WRAPPER
+   Sits above all bg elements via z-index: 10.
+   Centers content vertically and horizontally.
+   ============================================= */
+.contentWrapper {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+/* =============================================
+   INNER CONTENT
+   Max width container, centered text layout.
+   All content stacked vertically centered.
+   ============================================= */
+.inner {
+  width: 100%;
+  max-width: 768px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+
+/* =============================================
+   CHURCH LOGO BOX
+   White rounded square at the top of the page.
+   Spins in from rotate:-180 scale:0 on load.
+   ============================================= */
+.logoBox {
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2),
+              0 4px 16px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Sparkle pulse overlay on the logo box.
+   White radial glow that pulses in and out. */
+.logoPulse {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+  border-radius: 28px;
+}
+
+/* =============================================
+   SUCCESS CHECK CIRCLE
+   Green circle with white checkmark.
+   Appears below the logo — springs in at 0.5s.
+   ============================================= */
+.checkCircle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+  margin-bottom: 32px;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   WELCOME TEXT SECTION
+   "Welcome Back!" headline + admin name + subtitle
+   ============================================= */
+
+/* "Welcome Back!" — large bold white headline */
+.welcomeHeadline {
+  font-size: 56px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 12px 0;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+/* "✦ Admin User ✦" — sparkles flanking the name */
+.adminName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 22px;
+  color: #bfdbfe;
+  margin-bottom: 20px;
+}
+
+/* Sparkle icons flanking the admin name */
+.sparkleIcon {
+  width: 22px;
+  height: 22px;
+  color: #bfdbfe;
+  flex-shrink: 0;
+}
+
+/* "You've successfully logged in to..." subtitle */
+.welcomeSubtitle {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  margin: 0 0 32px 0;
+  max-width: 560px;
+}
+
+/* =============================================
+   CHURCH INFO CARD
+   Frosted glass card showing which church
+   the admin is currently managing.
+   ============================================= */
+.infoCard {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+/* "You're managing" label above church name */
+.infoCardLabel {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Church name — bold white */
+.infoCardName {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 4px 0;
+}
+
+/* Branch — light blue muted */
+.infoCardBranch {
+  font-size: 14px;
+  color: #bfdbfe;
+  margin: 0;
+}
+
+/* =============================================
+   FEATURES GRID
+   4 clickable feature cards.
+   2 columns on mobile, 4 columns on desktop.
+   ============================================= */
+.featuresGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 640px;
+  margin-bottom: 40px;
+}
+
+/* Single feature card — frosted glass style */
+.featureCard {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.featureCard:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Colored gradient icon box inside each feature card */
+.featureIconBox {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Feature label text below the icon */
+.featureLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* =============================================
+   ENTER DASHBOARD BUTTON
+   Large white button with blue text.
+   Animated arrow bounces right on loop.
+   ============================================= */
+.dashboardBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #ffffff;
+  color: #009AF4;
+  border: none;
+  border-radius: 20px;
+  height: 68px;
+  padding: 0 48px;
+  font-size: 20px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2),
+              0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: background 0.2s ease,
+              transform 0.15s ease,
+              box-shadow 0.2s ease;
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.dashboardBtn:hover {
+  background: #f0f9ff;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25),
+              0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.dashboardBtn:active {
+  transform: translateY(0);
+}
+
+/* Arrow icon inside the dashboard button */
+.dashboardBtnIcon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* "Press to access your admin panel" hint text */
+.dashboardBtnHint {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* =============================================
+   RESPONSIVE — md (768px+)
+   Headline scales up, features go 4 columns
+   ============================================= */
+@media (min-width: 768px) {
+  .welcomeHeadline {
+    font-size: 72px;
+  }
+
+  .adminName {
+    font-size: 26px;
+  }
+
+  .welcomeSubtitle {
+    font-size: 20px;
+  }
+
+  .featuresGrid {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 700px;
+  }
+
+  .dashboardBtn {
+    width: auto;
+    min-width: 360px;
+  }
+
+  .logoBox {
+    width: 128px;
+    height: 128px;
+  }
+
+  .checkCircle {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* =============================================
+   RESPONSIVE — lg (1024px+)
+   Maximum sizes for large screens
+   ============================================= */
+@media (min-width: 1024px) {
+  .welcomeHeadline {
+    font-size: 80px;
+  }
+
+  .contentWrapper {
+    padding: 64px 32px;
+  }
+}
