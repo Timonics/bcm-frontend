@@ -16,101 +16,116 @@ import styles from "@/styles/home.module.css";
 const CHURCH_IMAGE_URL =
   "https://res.cloudinary.com/dkrjrfqpy/image/upload/v1742298368/pp_dtbqzd.jpg";
 
+import { Transition } from "framer-motion";
+
 /** Slides navbar down from y:-60 on page load */
 const navbarAnim = {
   initial: { y: -60, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, ease: "easeOut" },
+  transition: { duration: 0.7, ease: "easeOut" } as Transition,
 };
 
 /** Spins and scales the logo into view from rotate:-180 */
 const logoSpinAnim = {
   initial: { rotate: -180, scale: 0, opacity: 0 },
   animate: { rotate: 0, scale: 1, opacity: 1 },
-  transition: { duration: 0.7, ease: "easeOut", delay: 0.2 },
+  transition: { duration: 0.7, ease: "easeOut", delay: 0.2 } as Transition,
 };
 
 /** Slides admin login button in from the right */
 const loginBtnAnim = {
   initial: { x: 50, opacity: 0 },
   animate: { x: 0, opacity: 1 },
-  transition: { duration: 0.6, delay: 0.3, ease: "easeOut" },
+  transition: { duration: 0.6, delay: 0.3, ease: "easeOut" } as Transition,
 };
 
 /** Slides entire left hero column in from the left */
 const heroLeftAnim = {
   initial: { x: -80, opacity: 0 },
   animate: { x: 0, opacity: 1 },
-  transition: { duration: 0.8, delay: 0.2, ease: "easeOut" },
+  transition: { duration: 0.8, delay: 0.2, ease: "easeOut" } as Transition,
 };
 
 /** Fades headline up from below at delay 0.6s */
 const headlineAnim = {
   initial: { y: 24, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, delay: 0.6, ease: "easeOut" },
+  transition: { duration: 0.7, delay: 0.6, ease: "easeOut" } as Transition,
 };
 
 /** Fades subtitle up from below at delay 0.75s */
 const subtitleAnim = {
   initial: { y: 24, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, delay: 0.75, ease: "easeOut" },
+  transition: { duration: 0.7, delay: 0.75, ease: "easeOut" } as Transition,
 };
 
 /** Fades CTA buttons up from below at delay 0.9s */
 const ctaAnim = {
   initial: { y: 24, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, delay: 0.9, ease: "easeOut" },
+  transition: { duration: 0.7, delay: 0.9, ease: "easeOut" } as Transition,
 };
 
 /** Fades contact rows up from below at delay 1.1s */
 const contactAnim = {
   initial: { y: 24, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, delay: 1.1, ease: "easeOut" },
+  transition: { duration: 0.7, delay: 1.1, ease: "easeOut" } as Transition,
 };
 
 /** Slides right image column in from the right with scale */
 const heroRightAnim = {
   initial: { x: 80, scale: 0.92, opacity: 0 },
   animate: { x: 0, scale: 1, opacity: 1 },
-  transition: { duration: 0.8, delay: 0.3, ease: "easeOut" },
+  transition: { duration: 0.8, delay: 0.3, ease: "easeOut" } as Transition,
 };
 
 /** Zooms church image from scale:1.15 to natural on load */
 const imageZoomAnim = {
   initial: { scale: 1.15 },
   animate: { scale: 1 },
-  transition: { duration: 1.2, delay: 0.5, ease: "easeOut" },
+  transition: { duration: 1.2, delay: 0.5, ease: "easeOut" } as Transition,
 };
 
 /** Slides floating badge up into view at delay 1.4s */
 const badgeAnim = {
   initial: { y: 28, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, delay: 1.4, ease: "easeOut" },
+  transition: { duration: 0.7, delay: 1.4, ease: "easeOut" } as Transition,
 };
 
 /** Top-right card orb floats upward on infinite loop */
 const orbTopAnim = {
   animate: { y: [0, -22, 0] },
-  transition: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+  transition: {
+    duration: 4,
+    repeat: Infinity,
+    ease: "easeInOut",
+    repeatType: "loop",
+  } as Transition,
 };
 
 /** Bottom-left card orb floats downward on infinite loop */
 const orbBottomAnim = {
   animate: { y: [0, 22, 0] },
-  transition: { duration: 5, repeat: Infinity, delay: 1, ease: "easeInOut" },
+  transition: {
+    duration: 5,
+    repeat: Infinity,
+    delay: 1,
+    ease: "easeInOut",
+    repeatType: "loop",
+  } as Transition,
 };
 
 /** Footer slides up last at delay 1.6s */
 const footerAnim = {
   initial: { y: 40, opacity: 0 },
   animate: { y: 0, opacity: 1 },
-  transition: { duration: 0.7, delay: 1.6, ease: "easeOut" },
+  transition: { duration: 0.7, delay: 1.6, ease: "easeOut" } as Transition,
 };
+
+
 
 /**
  * ChurchLogoBlue — SVG church icon for white backgrounds
