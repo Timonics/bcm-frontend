@@ -26,22 +26,33 @@ import { churchInfo } from "@/data/church-info";
 import styles from "@/styles/welcome.module.css";
 
 /**
- * PARTICLE CONFIG
- * 20 randomly positioned white dots.
- * Each has its own random position, duration and delay
- * so they all float independently.
+ * PARTICLES CONFIG
+ * Fixed positions — no Math.random() at module level.
+ * Random values must be fixed to avoid hydration mismatch
+ * between server render and client render.
  */
-const PARTICLES = Array.from({ length: 20 }, (_, i) => ({
-  id: i,
-  /** Random horizontal position across full width */
-  left: `${Math.random() * 100}%`,
-  /** Random vertical position across full height */
-  top: `${Math.random() * 100}%`,
-  /** Random float duration between 3s and 5s */
-  duration: 3 + Math.random() * 2,
-  /** Random delay up to 5s so they don't all move together */
-  delay: Math.random() * 5,
-}));
+const PARTICLES = [
+  { id: 0,  left: "8%",   top: "15%",  duration: 3.2, delay: 0 },
+  { id: 1,  left: "15%",  top: "72%",  duration: 4.1, delay: 0.8 },
+  { id: 2,  left: "24%",  top: "38%",  duration: 3.7, delay: 1.6 },
+  { id: 3,  left: "33%",  top: "85%",  duration: 4.4, delay: 0.3 },
+  { id: 4,  left: "42%",  top: "22%",  duration: 3.1, delay: 2.1 },
+  { id: 5,  left: "51%",  top: "60%",  duration: 4.8, delay: 1.1 },
+  { id: 6,  left: "60%",  top: "10%",  duration: 3.5, delay: 0.6 },
+  { id: 7,  left: "68%",  top: "45%",  duration: 4.2, delay: 2.4 },
+  { id: 8,  left: "75%",  top: "78%",  duration: 3.9, delay: 0.9 },
+  { id: 9,  left: "83%",  top: "30%",  duration: 4.6, delay: 1.7 },
+  { id: 10, left: "90%",  top: "55%",  duration: 3.3, delay: 0.4 },
+  { id: 11, left: "5%",   top: "50%",  duration: 4.0, delay: 2.8 },
+  { id: 12, left: "20%",  top: "92%",  duration: 3.6, delay: 1.3 },
+  { id: 13, left: "38%",  top: "5%",   duration: 4.3, delay: 0.7 },
+  { id: 14, left: "55%",  top: "88%",  duration: 3.8, delay: 2.0 },
+  { id: 15, left: "70%",  top: "18%",  duration: 4.5, delay: 1.5 },
+  { id: 16, left: "85%",  top: "65%",  duration: 3.4, delay: 0.2 },
+  { id: 17, left: "12%",  top: "35%",  duration: 4.7, delay: 2.6 },
+  { id: 18, left: "47%",  top: "70%",  duration: 3.0, delay: 1.0 },
+  { id: 19, left: "93%",  top: "42%",  duration: 4.9, delay: 1.8 },
+];
 
 /**
  * FEATURE CARDS CONFIG
@@ -473,7 +484,7 @@ export default function WelcomePage() {
                 transition={subtitleAnim.transition}
                 className={styles.welcomeSubtitle}
               >
-                You've successfully logged in to{" "}
+                You&apos;ve successfully logged in to{" "}
                 <strong style={{ color: "#ffffff" }}>
                   {churchInfo.name}
                 </strong>{" "}
