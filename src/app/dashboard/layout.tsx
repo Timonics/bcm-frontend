@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * layout.tsx — Dashboard Route Group Layout
+ * layout.tsx — Dashboard Layout
  *
- * Wraps all dashboard pages with the sidebar + header structure.
- * Manages sidebar open/close state for mobile.
- * Children render inside the main content area.
+ * Manages sidebar open/close on mobile AND
+ * sidebar collapsed/expanded on desktop.
+ * Passes correct state to Sidebar and content area.
  */
 
 import { useState } from "react";
@@ -19,54 +19,47 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   /**
-   * sidebarOpen — controls mobile sidebar visibility.
-   * False by default — sidebar is hidden on mobile until
-   * the hamburger button is clicked.
+   * mobileOpen — controls mobile sidebar slide-in.
+   * Only relevant below 1024px.
    */
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  /**
+   * desktopCollapsed — controls desktop sidebar
+   * collapsed (icons only) vs expanded (icons + labels).
+   * Only relevant at 1024px and above.
+   */
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
 
   return (
-    /**
-     * LAYOUT ROOT
-     * Full viewport flex row.
-     * Sidebar fixed left, content area fills right.
-     */
     <div className={styles.layoutRoot}>
 
       {/**
        * SIDEBAR
-       * Fixed left panel.
-       * isOpen controls mobile slide-in behavior.
-       * onClose called when overlay or close btn clicked.
+       * Receives both mobile and desktop states.
        */}
       <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        mobileOpen={mobileOpen}
+        onMobileClose={() => setMobileOpen(false)}
+        desktopCollapsed={desktopCollapsed}
+        onDesktopToggle={() => setDesktopCollapsed((prev) => !prev)}
       />
 
       {/**
        * CONTENT AREA
-       * Right side — header on top, main below.
-       * Has left margin on desktop to clear the sidebar.
+       * Shifts left margin when desktop sidebar collapses.
        */}
-      <div className={styles.contentArea}>
-
-        {/**
-         * HEADER
-         * Sticky top bar.
-         * onMenuClick opens the sidebar on mobile.
-         */}
-        <Header onMenuClick={() => setSidebarOpen(true)} />
-
-        {/**
-         * MAIN CONTENT
-         * All dashboard page children render here.
-         */}
+      <div
+        className={`${styles.contentArea} ${
+          desktopCollapsed ? styles.contentAreaCollapsed : ""
+        }`}
+      >
+        <Header onMenuClick={() => setMobileOpen(true)} />
         <main className={styles.main}>
           {children}
         </main>
-
       </div>
+
     </div>
   );
 }

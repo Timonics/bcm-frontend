@@ -12,7 +12,7 @@
 .layoutRoot {
   display: flex;
   min-height: 100vh;
-  background: #F7F9FC;
+  background: #f7f9fc;
 }
 
 /* =============================================
@@ -27,15 +27,16 @@
   height: 100vh;
   width: 280px;
   background: #ffffff;
-  border-right: 2px solid #EDF1F7;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08),
-              2px 0 8px rgba(0, 154, 244, 0.04);
+  border-right: 1.5px solid #edf1f7;
+  box-shadow:
+    2px 0 12px rgba(0, 0, 0, 0.05),
+    1px 0 4px rgba(0, 154, 244, 0.03);
   display: flex;
   flex-direction: column;
   z-index: 40;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow-y: auto;
-  overflow-x: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* =============================================
@@ -47,7 +48,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 20px 16px;
-  border-bottom: 1px solid #EDF1F7;
+  border-bottom: 1px solid #edf1f7;
   flex-shrink: 0;
 }
 
@@ -64,7 +65,7 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: #EEF4FF;
+  background: #eef4ff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,7 +89,7 @@
 .sidebarChurchName {
   font-size: 14px;
   font-weight: 700;
-  color: #222B45;
+  color: #222b45;
   margin: 0;
   line-height: 1.3;
   white-space: nowrap;
@@ -98,7 +99,7 @@
 
 .sidebarChurchBranch {
   font-size: 11px;
-  color: #8F9BB3;
+  color: #8f9bb3;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -115,60 +116,67 @@
   border-radius: 8px;
   background: none;
   border: none;
-  color: #8F9BB3;
+  color: #8f9bb3;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .sidebarCloseBtn:hover {
-  background: #F7F9FC;
-  color: #222B45;
+  background: #f7f9fc;
+  color: #222b45;
 }
 
 /* =============================================
    SIDEBAR TOGGLE BUTTON — DESKTOP ONLY
-   Arrow icon pinned to the right edge of the sidebar.
-   Rotates smoothly when sidebar collapses/expands.
+   Arrow button at the right edge of sidebar.
+   Floats above all content via z-index.
    ============================================= */
 .sidebarToggleBtn {
   display: none;
-  position: absolute;
+  position: fixed;
   top: 50%;
-  right: -16px;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+  left: 266px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid #EDF1F7;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: #eef4ff;
+  border: 1.5px solid #c5d8f6;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.12),
+    0 1px 3px rgba(0, 154, 244, 0.15);
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 50;
-  color: #8F9BB3;
-  transition: background 0.15s ease,
-              border-color 0.15s ease,
-              color 0.15s ease,
-              box-shadow 0.15s ease;
+  z-index: 19999;
+  color: #009af4;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
 }
 
 .sidebarToggleBtn:hover {
-  background: #EEF4FF;
-  border-color: #009AF4;
-  color: #009AF4;
-  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.2);
+  background: #dbeafe;
+  border-color: #009af4;
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.25);
 }
 
-/* Arrow icon inside toggle button.
-   Rotates 180deg when sidebar is collapsed. */
+/* Shifts left when sidebar is collapsed */
+.sidebarToggleBtnCollapsed {
+  left: 58px;
+}
+/* Arrow icon rotation */
 .toggleArrow {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
 }
 
-/* Rotated state — points right when sidebar is collapsed */
 .toggleArrowRotated {
   transform: rotate(180deg);
 }
@@ -194,24 +202,25 @@
   border-radius: 12px;
   background: none;
   border: none;
-  color: #8F9BB3;
+  color: #8f9bb3;
   font-size: 15px;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s ease,
-              color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
   text-decoration: none;
 }
 
 .navItem:hover {
-  background: #F7F9FC;
-  color: #222B45;
+  background: #f7f9fc;
+  color: #222b45;
 }
 
 .navItemActive {
-  background: #009AF4;
+  background: #009af4;
   color: #ffffff;
   font-weight: 600;
 }
@@ -232,7 +241,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: opacity 0.2s ease, width 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    width 0.2s ease;
 }
 
 /* =============================================
@@ -244,6 +255,21 @@
 }
 
 /* Hide labels when sidebar is collapsed */
+.sidebarCollapsed .navItemLabel {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* =============================================
+   COLLAPSED SIDEBAR STATE — DESKTOP
+   Icons only, labels hidden, width 72px
+   ============================================= */
+.sidebarCollapsed {
+  width: 72px;
+}
+
+/* Hide labels when collapsed */
 .sidebarCollapsed .navItemLabel {
   opacity: 0;
   width: 0;
@@ -263,11 +289,28 @@
   padding: 10px;
 }
 
+/* Center the sidebar header when collapsed
+   so logo sits in the middle of the 72px width */
+.sidebarCollapsed .sidebarHeader {
+  justify-content: center;
+  padding: 20px 12px 16px;
+}
+
+/* Center the brand container when collapsed */
+.sidebarCollapsed .sidebarBrand {
+  justify-content: center;
+}
+
 /* Hide close button when collapsed */
 .sidebarCollapsed .sidebarCloseBtn {
   display: none;
 }
 
+/* Keep logo box centered and same size */
+.sidebarCollapsed .sidebarLogoBox {
+  margin: 0 auto;
+  flex-shrink: 0;
+}
 /* =============================================
    MOBILE OVERLAY
    Blurred dark backdrop behind open sidebar.
@@ -313,7 +356,7 @@
   z-index: 20;
   height: 68px;
   background: #ffffff;
-  border-bottom: 1px solid #EDF1F7;
+  border-bottom: 1px solid #edf1f7;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -336,20 +379,22 @@
   border-radius: 10px;
   background: none;
   border: none;
-  color: #8F9BB3;
+  color: #8f9bb3;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .hamburgerBtn:hover {
-  background: #F7F9FC;
-  color: #222B45;
+  background: #f7f9fc;
+  color: #222b45;
 }
 
 .headerTitle {
   font-size: 22px;
   font-weight: 700;
-  color: #222B45;
+  color: #222b45;
   margin: 0;
 }
 
@@ -373,19 +418,20 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #F7F9FC;
-  border: 1px solid #EDF1F7;
-  color: #8F9BB3;
+  background: #f7f9fc;
+  border: 1px solid #edf1f7;
+  color: #8f9bb3;
   cursor: pointer;
-  transition: background 0.15s ease,
-              border-color 0.15s ease,
-              color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .notifBtn:hover {
-  background: #EEF4FF;
-  border-color: #009AF4;
-  color: #009AF4;
+  background: #eef4ff;
+  border-color: #009af4;
+  color: #009af4;
 }
 
 .notifBadge {
@@ -409,34 +455,46 @@
    NOTIFICATION DROPDOWN
    ============================================= */
 .notifDropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 340px;
+  position: fixed;
+  top: 68px;
+  right: 8px;
+  left: 8px;
+  width: auto;
   background: #ffffff;
-  border: 1px solid #EDF1F7;
+  border: 1px solid #edf1f7;
   border-radius: 16px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1),
-              0 4px 12px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.1),
+    0 4px 12px rgba(0, 0, 0, 0.06);
   z-index: 50;
   overflow: hidden;
 }
 
+@media (min-width: 480px) {
+  .notifDropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    left: auto;
+    width: 340px;
+  }
+}
+
 .notifDropdownHeader {
   padding: 16px 20px 12px;
-  border-bottom: 1px solid #EDF1F7;
+  border-bottom: 1px solid #edf1f7;
 }
 
 .notifDropdownTitle {
   font-size: 15px;
   font-weight: 700;
-  color: #222B45;
+  color: #222b45;
   margin: 0 0 2px 0;
 }
 
 .notifDropdownSubtitle {
   font-size: 12px;
-  color: #8F9BB3;
+  color: #8f9bb3;
   margin: 0;
 }
 
@@ -450,13 +508,13 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 20px;
-  border-bottom: 1px solid #EDF1F7;
+  border-bottom: 1px solid #edf1f7;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .notifItem:hover {
-  background: #F7F9FC;
+  background: #f7f9fc;
 }
 
 .notifItem:last-child {
@@ -481,20 +539,20 @@
 .notifItemTitle {
   font-size: 13px;
   font-weight: 600;
-  color: #222B45;
+  color: #222b45;
   margin: 0 0 3px 0;
 }
 
 .notifItemDesc {
   font-size: 12px;
-  color: #8F9BB3;
+  color: #8f9bb3;
   margin: 0 0 4px 0;
   line-height: 1.4;
 }
 
 .notifItemTime {
   font-size: 11px;
-  color: #C5CEE0;
+  color: #c5cee0;
   margin: 0;
   display: flex;
   align-items: center;
@@ -505,36 +563,37 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #009AF4;
+  background: #009af4;
   flex-shrink: 0;
   margin-top: 4px;
 }
 
 .notifDropdownFooter {
   padding: 12px 20px;
-  border-top: 1px solid #EDF1F7;
+  border-top: 1px solid #edf1f7;
 }
 
 .notifViewAllBtn {
   width: 100%;
   height: 40px;
   background: none;
-  border: 1.5px solid #EDF1F7;
+  border: 1.5px solid #edf1f7;
   border-radius: 10px;
-  color: #222B45;
+  color: #222b45;
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s ease,
-              background 0.15s ease,
-              color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .notifViewAllBtn:hover {
-  border-color: #009AF4;
-  background: #EEF4FF;
-  color: #009AF4;
+  border-color: #009af4;
+  background: #eef4ff;
+  color: #009af4;
 }
 
 /* =============================================
@@ -550,13 +609,13 @@
 .adminName {
   font-size: 14px;
   font-weight: 600;
-  color: #222B45;
+  color: #222b45;
   margin: 0;
 }
 
 .adminRole {
   font-size: 12px;
-  color: #8F9BB3;
+  color: #8f9bb3;
   margin: 0;
 }
 
@@ -564,7 +623,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #009AF4;
+  background: #009af4;
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
@@ -658,7 +717,6 @@
     transform: translateX(0) !important;
   }
 
-  /* Show the desktop toggle arrow button */
   .sidebarToggleBtn {
     display: flex;
   }
@@ -671,7 +729,6 @@
     display: none !important;
   }
 
-  /* Hide mobile close button on desktop */
   .sidebarCloseBtn {
     display: none;
   }

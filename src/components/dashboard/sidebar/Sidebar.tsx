@@ -70,7 +70,6 @@ export default function Sidebar({
         `}
         aria-label="Dashboard sidebar"
       >
-
         {/**
          * DESKTOP TOGGLE ARROW BUTTON
          * Pinned to the right edge of the sidebar.
@@ -80,7 +79,9 @@ export default function Sidebar({
          */}
         <button
           onClick={onDesktopToggle}
-          className={styles.sidebarToggleBtn}
+          className={`${styles.sidebarToggleBtn} ${
+            desktopCollapsed ? styles.sidebarToggleBtnCollapsed : ""
+          }`}
           aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronLeft
@@ -99,7 +100,6 @@ export default function Sidebar({
          * Mobile close button (X) on the right.
          */}
         <div className={styles.sidebarHeader}>
-
           <div className={styles.sidebarBrand}>
             {/**
              * LOGO BOX
@@ -136,7 +136,6 @@ export default function Sidebar({
           >
             <X width={18} height={18} aria-hidden="true" />
           </button>
-
         </div>
 
         {/**
@@ -145,7 +144,6 @@ export default function Sidebar({
          * closes the sidebar on mobile.
          */}
         <SidebarNav onItemClick={onMobileClose} />
-
       </aside>
     </>
   );
