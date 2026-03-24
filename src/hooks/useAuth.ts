@@ -39,6 +39,7 @@ export function useAuth() {
       toast.success(`Welcome back, ${user?.fullName || "Admin"}!`);
       router.push("/dashboard/welcome");
     },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (error: any) => {
       toast.error(error?.message || "Login failed. Please check your credentials.");
     },
@@ -57,7 +58,7 @@ export function useAuth() {
       localStorage.removeItem("adminName");
       queryClient.clear();
       toast.success("Logged out successfully");
-      router.push("/auth/login");
+      router.push("/login");
     },
     onError: () => {
       toast.error("Logout failed. Please try again.");

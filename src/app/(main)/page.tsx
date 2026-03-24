@@ -280,7 +280,7 @@ export default function HomePage() {
               transition={loginBtnAnim.transition}
             >
               <button
-                onClick={() => router.push("/auth/login")}
+                onClick={() => router.push("/login")}
                 className={styles.adminLoginBtn}
                 aria-label="Navigate to admin login"
               >
