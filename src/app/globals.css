@@ -1,0 +1,70 @@
+/* ================================================
+   globals.css
+   Global base styles for BCM Manager
+   Only resets and CSS custom properties live here.
+   All component styles live in their own CSS Modules.
+   ================================================ */
+
+/* ---- FONT FACE ----
+   Satoshi font loaded from /public/fonts/
+   Engineers must place Satoshi font files inside
+   public/fonts/ for this to work correctly */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('/fonts/Satoshi-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- CSS CUSTOM PROPERTIES ----
+   Global design tokens used across all CSS Modules */
+:root {
+  --font-satoshi: 'Satoshi', sans-serif;
+  --color-primary: #009AF4;
+  --color-primary-dark: #0086d6;
+  --color-dark: #222B45;
+  --color-muted: #8F9BB3;
+  --color-border: #EDF1F7;
+  --color-bg: #EEF4FF;
+  --color-white: #ffffff;
+}
+
+/* ---- BASE RESET ----
+   Clean consistent baseline across all browsers */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-satoshi);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-satoshi);
+  background-color: var(--color-white);
+  color: var(--color-dark);
+  line-height: 1.5;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font-family: var(--font-satoshi);
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
