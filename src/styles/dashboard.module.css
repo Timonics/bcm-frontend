@@ -1,0 +1,604 @@
+/* =============================================
+   DASHBOARD LAYOUT
+   Three-part layout: sidebar + header + main.
+   Sidebar is fixed on desktop, slides in on mobile.
+   ============================================= */
+
+/* =============================================
+   LAYOUT ROOT
+   Full viewport wrapper for the dashboard.
+   Sidebar sits fixed left, content fills right.
+   ============================================= */
+.layoutRoot {
+  display: flex;
+  min-height: 100vh;
+  background: #F7F9FC;
+}
+
+/* =============================================
+   SIDEBAR
+   Fixed left panel — white background, shadow.
+   280px wide on desktop, slides in on mobile.
+   ============================================= */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 280px;
+  background: #ffffff;
+  border-right: 1px solid #EDF1F7;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Sidebar hidden off-screen on mobile by default */
+.sidebarHidden {
+  transform: translateX(-100%);
+}
+
+/* Sidebar visible — used on mobile when open */
+.sidebarVisible {
+  transform: translateX(0);
+}
+
+/* =============================================
+   SIDEBAR HEADER
+   Logo image + church name + branch + close btn
+   ============================================= */
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid #EDF1F7;
+  flex-shrink: 0;
+}
+
+/* Logo + text grouped together */
+.sidebarBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Logo image container — white rounded square */
+.sidebarLogoBox {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #EEF4FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Logo image itself */
+.sidebarLogoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Church name and branch stacked */
+.sidebarBrandText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Church name — bold dark */
+.sidebarChurchName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Branch — small muted */
+.sidebarChurchBranch {
+  font-size: 11px;
+  color: #8F9BB3;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Close button — mobile only, closes the sidebar */
+.sidebarCloseBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: none;
+  border: none;
+  color: #8F9BB3;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebarCloseBtn:hover {
+  background: #F7F9FC;
+  color: #222B45;
+}
+
+/* =============================================
+   SIDEBAR NAV
+   Scrollable list of navigation items
+   ============================================= */
+.sidebarNav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+/* Single nav item button */
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: none;
+  border: none;
+  color: #8F9BB3;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease,
+              color 0.15s ease;
+  text-decoration: none;
+}
+
+.navItem:hover {
+  background: #F7F9FC;
+  color: #222B45;
+}
+
+/* Active nav item — filled blue pill */
+.navItemActive {
+  background: #009AF4;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.navItemActive:hover {
+  background: #0086d6;
+  color: #ffffff;
+}
+
+/* Icon inside nav item */
+.navItemIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Nav item label text */
+.navItemLabel {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =============================================
+   MOBILE OVERLAY
+   Dark blurred backdrop behind open sidebar.
+   Clicking it closes the sidebar.
+   ============================================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 30;
+  display: none;
+}
+
+/* Overlay visible when sidebar is open on mobile */
+.overlayVisible {
+  display: block;
+}
+
+/* =============================================
+   CONTENT AREA
+   Everything to the right of the sidebar.
+   Flex column: header on top, main below.
+   ============================================= */
+.contentArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 280px;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =============================================
+   HEADER
+   Sticky top bar — white, border bottom.
+   Hamburger menu + page title + notifications + avatar.
+   ============================================= */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 68px;
+  background: #ffffff;
+  border-bottom: 1px solid #EDF1F7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+/* Left side of header — hamburger + page title */
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Hamburger menu button — shows on mobile */
+.hamburgerBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: none;
+  border: none;
+  color: #8F9BB3;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hamburgerBtn:hover {
+  background: #F7F9FC;
+  color: #222B45;
+}
+
+/* Page title in header */
+.headerTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0;
+}
+
+/* Right side of header — notifications + admin info */
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =============================================
+   NOTIFICATION BELL
+   Bell icon with red unread count badge.
+   ============================================= */
+.notifWrapper {
+  position: relative;
+}
+
+/* Bell button */
+.notifBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #F7F9FC;
+  border: 1px solid #EDF1F7;
+  color: #8F9BB3;
+  cursor: pointer;
+  transition: background 0.15s ease,
+              border-color 0.15s ease,
+              color 0.15s ease;
+}
+
+.notifBtn:hover {
+  background: #EEF4FF;
+  border-color: #009AF4;
+  color: #009AF4;
+}
+
+/* Red unread count badge on bell */
+.notifBadge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+/* =============================================
+   NOTIFICATION DROPDOWN
+   Panel that appears below the bell button.
+   Closes when clicking outside.
+   ============================================= */
+.notifDropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  background: #ffffff;
+  border: 1px solid #EDF1F7;
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1),
+              0 4px 12px rgba(0, 0, 0, 0.06);
+  z-index: 50;
+  overflow: hidden;
+}
+
+/* Dropdown header — "Notifications" title */
+.notifDropdownHeader {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid #EDF1F7;
+}
+
+.notifDropdownTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0 0 2px 0;
+}
+
+.notifDropdownSubtitle {
+  font-size: 12px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* Scrollable list of notification items */
+.notifList {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* Single notification row */
+.notifItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #EDF1F7;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.notifItem:hover {
+  background: #F7F9FC;
+}
+
+.notifItem:last-child {
+  border-bottom: none;
+}
+
+/* Colored icon box per notification */
+.notifItemIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Text content of notification */
+.notifItemContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.notifItemTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #222B45;
+  margin: 0 0 3px 0;
+}
+
+.notifItemDesc {
+  font-size: 12px;
+  color: #8F9BB3;
+  margin: 0 0 4px 0;
+  line-height: 1.4;
+}
+
+.notifItemTime {
+  font-size: 11px;
+  color: #C5CEE0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Blue unread dot on right of notification */
+.notifUnreadDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #009AF4;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+/* "View All Notifications" footer button */
+.notifDropdownFooter {
+  padding: 12px 20px;
+  border-top: 1px solid #EDF1F7;
+}
+
+.notifViewAllBtn {
+  width: 100%;
+  height: 40px;
+  background: none;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  color: #222B45;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease,
+              background 0.15s ease,
+              color 0.15s ease;
+}
+
+.notifViewAllBtn:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+  color: #009AF4;
+}
+
+/* =============================================
+   ADMIN INFO
+   Name + role text + avatar circle on far right
+   ============================================= */
+.adminInfo {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.adminName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222B45;
+  margin: 0;
+}
+
+.adminRole {
+  font-size: 12px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* Blue circle avatar with initial letter */
+.adminAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #009AF4;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   MAIN CONTENT
+   Scrollable content area below header.
+   Children render here.
+   ============================================= */
+.main {
+  flex: 1;
+  padding: 28px 24px;
+  overflow-y: auto;
+}
+
+/* =============================================
+   RESPONSIVE — md (768px+)
+   Show admin info text, adjust padding
+   ============================================= */
+@media (min-width: 768px) {
+  .adminInfo {
+    display: flex;
+  }
+}
+
+/* =============================================
+   RESPONSIVE — below lg (1024px)
+   Sidebar hidden by default, hamburger shows,
+   content area takes full width
+   ============================================= */
+@media (max-width: 1023px) {
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebarVisible {
+    transform: translateX(0);
+  }
+
+  .contentArea {
+    margin-left: 0;
+  }
+
+  .hamburgerBtn {
+    display: flex;
+  }
+
+  .overlay {
+    display: none;
+  }
+
+  .overlayVisible {
+    display: block;
+  }
+}
+
+/* =============================================
+   RESPONSIVE — lg (1024px+)
+   Sidebar always visible, content has margin
+   ============================================= */
+@media (min-width: 1024px) {
+  .sidebar {
+    transform: translateX(0) !important;
+  }
+
+  .contentArea {
+    margin-left: 280px;
+  }
+
+  .hamburgerBtn {
+    display: none;
+  }
+
+  .overlay {
+    display: none !important;
+  }
+}
