@@ -4,79 +4,120 @@
  * Sidebar.tsx
  *
  * Left sidebar panel for the dashboard.
- * Contains: logo + church name at top, nav items list.
- * On mobile: slides in from left, has a close button.
- * On desktop: always visible, fixed left.
+ *
+ * MOBILE behavior:
+ * - Hidden off-screen by default
+ * - Slides in when mobileOpen = true
+ * - Has X close button in header
+ * - Blurred dark overlay behind it
+ *
+ * DESKTOP behavior:
+ * - Always visible, no overlay
+ * - Arrow toggle button at the right edge
+ * - Collapses to icon-only (72px) when toggled
+ * - Arrow rotates 180deg when collapsed
  */
 
-import { X } from "lucide-react";
+import { X, ChevronLeft } from "lucide-react";
 import { churchInfo } from "@/data/church-info";
 import SidebarNav from "./SidebarNav";
 import styles from "@/styles/dashboard.module.css";
-import Image from "next/image";
 
 /** Cloudinary URL for the church logo */
 const LOGO_URL =
   "https://res.cloudinary.com/dkrjrfqpy/image/upload/v1774398572/cropped-csmc_logo-1-removebg-preview_xhs8eg.png";
 
 interface SidebarProps {
-  /** Whether the sidebar is open on mobile */
-  isOpen: boolean;
-  /** Called to close the sidebar on mobile */
-  onClose: () => void;
+  /** Mobile: whether sidebar is slid in */
+  mobileOpen: boolean;
+  /** Mobile: closes the sidebar */
+  onMobileClose: () => void;
+  /** Desktop: whether sidebar is collapsed to icons only */
+  desktopCollapsed: boolean;
+  /** Desktop: toggles collapsed state */
+  onDesktopToggle: () => void;
 }
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+export default function Sidebar({
+  mobileOpen,
+  onMobileClose,
+  desktopCollapsed,
+  onDesktopToggle,
+}: SidebarProps) {
   return (
     <>
       {/**
        * MOBILE OVERLAY
-       * Dark blurred backdrop behind sidebar on mobile.
-       * Clicking it closes the sidebar.
-       * Hidden on desktop via CSS.
+       * Blurred dark backdrop — mobile only.
+       * Clicking closes the sidebar.
        */}
       <div
-        className={`${styles.overlay} ${isOpen ? styles.overlayVisible : ""}`}
-        onClick={onClose}
+        className={`${styles.overlay} ${mobileOpen ? styles.overlayVisible : ""}`}
+        onClick={onMobileClose}
         aria-hidden="true"
       />
 
       {/**
        * SIDEBAR PANEL
-       * Fixed left panel.
-       * Slides in/out on mobile via CSS transform.
-       * Always visible on desktop.
+       * Applies collapsed class on desktop when toggled.
+       * Applies visible class on mobile when open.
        */}
       <aside
-        className={`${styles.sidebar} ${isOpen ? styles.sidebarVisible : ""}`}
+        className={`
+          ${styles.sidebar}
+          ${mobileOpen ? styles.sidebarVisible : ""}
+          ${desktopCollapsed ? styles.sidebarCollapsed : ""}
+        `}
         aria-label="Dashboard sidebar"
       >
 
         {/**
+         * DESKTOP TOGGLE ARROW BUTTON
+         * Pinned to the right edge of the sidebar.
+         * Arrow points left (collapse) or right (expand).
+         * Rotates smoothly via CSS transition.
+         * Hidden on mobile via CSS.
+         */}
+        <button
+          onClick={onDesktopToggle}
+          className={styles.sidebarToggleBtn}
+          aria-label={desktopCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          <ChevronLeft
+            width={16}
+            height={16}
+            className={`${styles.toggleArrow} ${
+              desktopCollapsed ? styles.toggleArrowRotated : ""
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {/**
          * SIDEBAR HEADER
-         * Logo image + church name + branch + close button.
-         * Close button only functional on mobile.
+         * Logo + church name + branch.
+         * Mobile close button (X) on the right.
          */}
         <div className={styles.sidebarHeader}>
 
-          {/** Logo + church identity */}
           <div className={styles.sidebarBrand}>
             {/**
              * LOGO BOX
-             * Light blue rounded square holding the church logo.
-             * Uses Cloudinary image URL.
+             * Shows church logo from Cloudinary.
              */}
             <div className={styles.sidebarLogoBox}>
-              <Image
+              <img
                 src={LOGO_URL}
                 alt={`${churchInfo.name} logo`}
                 className={styles.sidebarLogoImg}
-                width={44}
-                height={44}
               />
             </div>
 
-            {/** Church name and branch stacked */}
+            {/**
+             * CHURCH NAME + BRANCH
+             * Hidden when sidebar is collapsed on desktop.
+             * Always visible on mobile.
+             */}
             <div className={styles.sidebarBrandText}>
               <p className={styles.sidebarChurchName}>{churchInfo.name}</p>
               <p className={styles.sidebarChurchBranch}>{churchInfo.branch}</p>
@@ -84,12 +125,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
 
           {/**
-           * CLOSE BUTTON
-           * Closes the sidebar on mobile.
-           * Hidden on desktop since sidebar is always open.
+           * MOBILE CLOSE BUTTON
+           * X icon — only shown on mobile via CSS.
+           * Closes the sidebar on click.
            */}
           <button
-            onClick={onClose}
+            onClick={onMobileClose}
             className={styles.sidebarCloseBtn}
             aria-label="Close sidebar"
           >
@@ -99,11 +140,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/**
-         * SIDEBAR NAVIGATION
-         * Full list of nav items with active state.
-         * Passes onClose so clicking a link closes mobile sidebar.
+         * NAV ITEMS
+         * Passes onMobileClose so clicking a link
+         * closes the sidebar on mobile.
          */}
-        <SidebarNav onItemClick={onClose} />
+        <SidebarNav onItemClick={onMobileClose} />
 
       </aside>
     </>
