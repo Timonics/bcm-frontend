@@ -1,9 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ================================================
    globals.css
    Global base styles for BCM Manager
    Only resets and CSS custom properties live here.
    All component styles live in their own CSS Modules.
    ================================================ */
+
+
 
 /* ---- FONT FACE ----
    Satoshi font loaded from /public/fonts/
