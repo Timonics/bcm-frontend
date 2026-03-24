@@ -1,0 +1,420 @@
+/* =============================================
+   PAGE WRAPPER
+   Full viewport, same gradient as home page,
+   overflow hidden to contain ambient orbs
+   ============================================= */
+.pageWrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #EEF4FF 0%, #ffffff 50%, #EEF4FF 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* =============================================
+   BACKGROUND AMBIENT ORBS
+   Same ambient glow effect as the home page.
+   Pointer-events none — never blocks clicks.
+   ============================================= */
+.bgOrbs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Top-right large soft blue orb */
+.orbTopRight {
+  position: absolute;
+  top: -160px;
+  right: -160px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #93c5fd 0%, transparent 70%);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+/* Bottom-left primary blue orb */
+.orbBottomLeft {
+  position: absolute;
+  bottom: -160px;
+  left: -160px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #009AF4 0%, transparent 70%);
+  border-radius: 50%;
+  opacity: 0.15;
+}
+
+/* =============================================
+   CONTENT WRAPPER
+   Sits above orbs via z-index: 10
+   Centers the card vertically and horizontally
+   ============================================= */
+.contentWrapper {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+/* =============================================
+   BACK BUTTON ROW
+   Sits above the card, aligned to the left
+   of the card's max width
+   ============================================= */
+.backRow {
+  width: 100%;
+  max-width: 448px;
+  margin-bottom: 16px;
+}
+
+/* Ghost back button — no background, muted color */
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #8F9BB3;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
+
+.backBtn:hover {
+  color: #222B45;
+}
+
+.backIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   LOGIN CARD
+   White rounded card — main content container.
+   Enters with y:50, opacity:0, scale:0.9 anim.
+   ============================================= */
+.card {
+  width: 100%;
+  max-width: 448px;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #EDF1F7;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.08),
+              0 4px 16px rgba(0, 154, 244, 0.06);
+  padding: 40px 32px;
+}
+
+/* =============================================
+   CARD HEADER
+   Logo + title + subtitle centered at top
+   ============================================= */
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* Blue rounded square — holds white church SVG.
+   Spins in from rotate:-180 scale:0 on load. */
+.logoBox {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #009AF4 0%, #0076d6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px rgba(0, 154, 244, 0.3);
+}
+
+/* Card title — "Admin Login" */
+.cardTitle {
+  font-size: 26px;
+  font-weight: 800;
+  color: #222B45;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.3px;
+}
+
+/* Card subtitle — church name + branch */
+.cardSubtitle {
+  font-size: 14px;
+  color: #8F9BB3;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* =============================================
+   ERROR BANNER
+   Red banner shown when login fails.
+   Slides in from y:-10 when it appears.
+   ============================================= */
+.errorBanner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: #dc2626;
+  font-size: 14px;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+/* =============================================
+   FORM
+   Stacked fields with consistent spacing
+   ============================================= */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Single form field group — label + input */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Field label above each input */
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222B45;
+}
+
+/* Input wrapper — positions icon inside input */
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Left icon inside the input field */
+.inputIcon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: #8F9BB3;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* Right icon — used for password show/hide toggle */
+.inputIconRight {
+  position: absolute;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  color: #8F9BB3;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.inputIconRight:hover {
+  color: #009AF4;
+}
+
+/* Base input field styles.
+   CRITICAL: font-size minimum 16px to prevent
+   iOS from zooming in on input focus. */
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #222B45;
+  background: #ffffff;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.input::placeholder {
+  color: #C5CEE0;
+}
+
+.input:focus {
+  border-color: #009AF4;
+  box-shadow: 0 0 0 3px rgba(0, 154, 244, 0.1);
+}
+
+/* Password input has extra right padding for toggle icon */
+.inputPassword {
+  padding-right: 48px;
+}
+
+/* =============================================
+   ROLE SELECT DROPDOWN
+   Custom styled select using shadcn Select.
+   Left icon positioned absolutely inside.
+   ============================================= */
+.selectWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* The shadcn SelectTrigger override.
+   Must match input height and border style. */
+.selectTrigger {
+  width: 100%;
+  height: 48px;
+  padding-left: 44px !important;
+  font-size: 16px !important;
+  font-family: inherit !important;
+  border: 1.5px solid #EDF1F7 !important;
+  border-radius: 12px !important;
+  color: #222B45 !important;
+  background: #ffffff !important;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.selectTrigger:focus {
+  border-color: #009AF4 !important;
+  box-shadow: 0 0 0 3px rgba(0, 154, 244, 0.1) !important;
+}
+
+/* Role dot indicators inside dropdown options */
+.roleDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.roleDotRed { background: #dc2626; }
+.roleDotOrange { background: #ea580c; }
+.roleDotBlue { background: #2563eb; }
+.roleDotGreen { background: #16a34a; }
+
+/* =============================================
+   SUBMIT BUTTON
+   Full width blue button at bottom of form
+   ============================================= */
+.submitBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  background: #009AF4;
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 154, 244, 0.25);
+  transition: background 0.2s ease,
+              box-shadow 0.2s ease,
+              transform 0.15s ease;
+  margin-top: 4px;
+}
+
+.submitBtn:hover {
+  background: #0086d6;
+  box-shadow: 0 6px 18px rgba(0, 154, 244, 0.32);
+  transform: translateY(-1px);
+}
+
+.submitBtn:active {
+  transform: translateY(0);
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Spinner icon inside loading button state */
+.spinnerIcon {
+  width: 18px;
+  height: 18px;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.btnIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   CARD FOOTER NOTE
+   Divider + centered muted note at bottom
+   ============================================= */
+.cardFooter {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #EDF1F7;
+  text-align: center;
+}
+
+.cardFooterNote {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* =============================================
+   HELP TEXT
+   Below the card — "Need help? Contact admin"
+   ============================================= */
+.helpText {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #8F9BB3;
+  text-align: center;
+}
+
+/* =============================================
+   RESPONSIVE — md (768px+)
+   Card gets slightly more padding on larger screens
+   ============================================= */
+@media (min-width: 768px) {
+  .card {
+    padding: 48px 40px;
+    border-radius: 28px;
+  }
+  .cardTitle {
+    font-size: 28px;
+  }
+}
