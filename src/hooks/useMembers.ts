@@ -118,8 +118,7 @@ export function useMembers() {
   const membersQuery = useQuery({
     queryKey: memberKeys.list(filters, currentPage),
     queryFn: () => MemberService.getMembers(filters, currentPage, PAGE_SIZE),
-    staleTime: 30_000,
-    placeholderData: (previousData) => previousData,
+    staleTime: 30_000
   });
 
   /**
@@ -204,7 +203,7 @@ export function useMembers() {
      * when there is no cached data yet.
      * This is what drives the skeleton loader.
      */
-    isLoading: membersQuery.isLoading,
+    isLoading: membersQuery.isFetching,
 
     /**
      * isFetching — true on any fetch including
