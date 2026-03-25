@@ -17,7 +17,6 @@ export default function MembersSkeleton() {
     <>
       {Array.from({ length: SKELETON_ROW_COUNT }).map((_, index) => (
         <tr key={index} className={styles.skeletonRow}>
-
           {/** Name cell skeleton — avatar circle + two lines */}
           <td className={styles.skeletonCell}>
             <div className={styles.shimmerNameCell}>
@@ -63,7 +62,6 @@ export default function MembersSkeleton() {
           <td className={styles.skeletonCell}>
             <div className={`${styles.shimmer} ${styles.shimmerSm}`} />
           </td>
-
         </tr>
       ))}
     </>
