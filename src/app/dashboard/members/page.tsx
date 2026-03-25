@@ -21,6 +21,7 @@ import MembersStats from "@/components/dashboard/members/MembersStats";
 import MembersTable from "@/components/dashboard/members/MembersTable";
 import MembersMobileCard from "@/components/dashboard/members/MembersMobileCard";
 import MembersPagination from "@/components/dashboard/members/MembersPagination";
+import MembersMobileSkeleton from "@/components/dashboard/members/MembersMobileSkeleton";
 import { useMembers } from "@/hooks/useMembers";
 import styles from "@/styles/members.module.css";
 
@@ -92,71 +93,7 @@ export default function MembersPage() {
            * Mirrors the mobile card structure.
            * Only visible below 640px via CSS.
            */
-          <div className={styles.mobileCards}>
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className={styles.memberCard}>
-                {/** Top row skeleton — avatar + name lines + action dots */}
-                <div className={styles.memberCardTop}>
-                  <div className={styles.memberCardIdentity}>
-                    <div
-                      className={`${styles.shimmer} ${styles.shimmerAvatar}`}
-                    />
-                    <div className={styles.shimmerNameLines}>
-                      <div
-                        className={`${styles.shimmer} ${styles.shimmerMd}`}
-                      />
-                      <div
-                        className={`${styles.shimmer} ${styles.shimmerXs}`}
-                      />
-                    </div>
-                  </div>
-                  {/** Action buttons skeleton */}
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <div
-                      className={`${styles.shimmer}`}
-                      style={{ width: 28, height: 28, borderRadius: 8 }}
-                    />
-                    <div
-                      className={`${styles.shimmer}`}
-                      style={{ width: 28, height: 28, borderRadius: 8 }}
-                    />
-                    <div
-                      className={`${styles.shimmer}`}
-                      style={{ width: 28, height: 28, borderRadius: 8 }}
-                    />
-                  </div>
-                </div>
-
-                {/** Meta chips skeleton */}
-                <div className={styles.memberCardMeta}>
-                  <div
-                    className={`${styles.shimmer}`}
-                    style={{ width: 60, height: 22, borderRadius: 6 }}
-                  />
-                  <div
-                    className={`${styles.shimmer}`}
-                    style={{ width: 50, height: 22, borderRadius: 6 }}
-                  />
-                  <div
-                    className={`${styles.shimmer}`}
-                    style={{ width: 80, height: 22, borderRadius: 6 }}
-                  />
-                </div>
-
-                {/** Status pills skeleton */}
-                <div className={styles.statusPills}>
-                  <div
-                    className={`${styles.shimmer}`}
-                    style={{ width: 70, height: 22, borderRadius: 999 }}
-                  />
-                  <div
-                    className={`${styles.shimmer}`}
-                    style={{ width: 55, height: 22, borderRadius: 999 }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          <MembersMobileSkeleton />
         ) : (
           /**
            * MOBILE CARDS

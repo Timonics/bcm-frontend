@@ -16,12 +16,15 @@ export default function MembersMobileSkeleton() {
   return (
     <div className={styles.mobileCards}>
       {Array.from({ length: SKELETON_CARD_COUNT }).map((_, i) => (
-        <div key={i} className={styles.memberCard}>
+          <div key={i} className={styles.memberCard}>
+              
           {/**
            * TOP ROW SKELETON
            * Avatar circle + name lines on left.
            * Three action button boxes on right.
            */}
+
+              
           <div className={styles.memberCardTop}>
             {/** Avatar + name block */}
             <div className={styles.memberCardIdentity}>
