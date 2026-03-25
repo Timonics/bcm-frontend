@@ -1,60 +1,121 @@
-import { Users } from "lucide-react";
+"use client";
+
+/**
+ * members/page.tsx — Members Dashboard Page
+ *
+ * Assembles all members components into the full page.
+ * Manages data via useMembers hook.
+ * Renders:
+ * 1. MembersHeader    — title + action buttons
+ * 2. MembersFilter    — search + dropdowns + pills
+ * 3. MembersStats     — 4 stat cards
+ * 4. Table card:
+ *    - MembersTable   — desktop table (hidden on mobile)
+ *    - MobileCards    — mobile card list (hidden on desktop)
+ *    - MembersPagination — pagination controls
+ */
+
+import MembersHeader from "@/components/dashboard/members/MembersHeader";
+import MembersFilter from "@/components/dashboard/members/MembersFilters";
+import MembersStats from "@/components/dashboard/members/MembersStats";
+import MembersTable from "@/components/dashboard/members/MembersTable";
+import MembersMobileCard from "@/components/dashboard/members/MembersMobileCard";
+import MembersPagination from "@/components/dashboard/members/MembersPagination";
+import { useMembers } from "@/hooks/useMembers";
+import styles from "@/styles/members.module.css";
 
 export default function MembersPage() {
+  /**
+   * useMembers hook
+   * Provides all data, filter state, and pagination.
+   * Loading state triggers skeleton rows.
+   */
+  const {
+    members,
+    filters,
+    pagination,
+    isLoading,
+    stats,
+    setFilters,
+    clearFilters,
+    setPage,
+    activeFilterCount,
+  } = useMembers();
+
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "60vh",
-        gap: 16,
-        textAlign: "center",
-      }}
-    >
-      <div
-        style={{
-          width: 72,
-          height: 72,
-          borderRadius: 20,
-          background: "#EEF4FF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Users width={32} height={32} color="#009AF4" />
+    <div className={styles.pageWrapper}>
+
+      {/**
+       * PAGE HEADER
+       * "Membership List" + Import CSV + Add Member
+       */}
+      <MembersHeader />
+
+      {/**
+       * FILTER CARD
+       * Search + dropdowns + active filter pills
+       */}
+      <MembersFilter
+        filters={filters}
+        onFiltersChange={setFilters}
+        onClearFilters={clearFilters}
+        activeFilterCount={activeFilterCount}
+      />
+
+      {/**
+       * STATS ROW
+       * Total / Active / Overgrown / Suspended
+       */}
+      <MembersStats
+        total={stats.total}
+        active={stats.active}
+        overgrown={stats.overgrown}
+        suspended={stats.suspended}
+      />
+
+      {/**
+       * TABLE CARD
+       * Desktop table + mobile cards + pagination
+       * all wrapped in one white card.
+       */}
+      <div className={styles.tableCard}>
+
+        {/**
+         * DESKTOP TABLE
+         * Shows skeleton during loading.
+         * Hidden below 640px via CSS.
+         */}
+        <MembersTable
+          members={members}
+          isLoading={isLoading}
+        />
+
+        {/**
+         * MOBILE CARDS
+         * Shown below 640px instead of table.
+         * One card per member.
+         */}
+        {!isLoading && (
+          <div className={styles.mobileCards}>
+            {members.map((member) => (
+              <MembersMobileCard key={member.id} member={member} />
+            ))}
+          </div>
+        )}
+
+        {/**
+         * PAGINATION
+         * Showing X-Y of Z + page number buttons.
+         * Works for both table and mobile card views.
+         */}
+        <MembersPagination
+          pagination={pagination}
+          onPageChange={setPage}
+          isLoading={isLoading}
+        />
+
       </div>
-      <h2
-        style={{ fontSize: 22, fontWeight: 700, color: "#222B45", margin: 0 }}
-      >
-        Members
-      </h2>
-      <p
-        style={{
-          fontSize: 14,
-          color: "#8F9BB3",
-          margin: 0,
-          maxWidth: 300,
-          lineHeight: 1.6,
-        }}
-      >
-        Member management features to be prototyped and integerated by bro micheal.
-      </p>
-      <span
-        style={{
-          background: "#EEF4FF",
-          color: "#009AF4",
-          fontSize: 12,
-          fontWeight: 600,
-          padding: "6px 16px",
-          borderRadius: 999,
-          border: "1px solid #bfdbfe",
-        }}
-      >
-        Coming Soon
-      </span>
+
     </div>
   );
 }
