@@ -8,7 +8,7 @@
  * Shows: avatar + name + ID + meta chips + status pills + actions.
  */
 
-import { Eye, Pencil, Trash2, Clock, AlertTriangle, AlertCircle } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import type { Member, MemberStatus } from "@/types/members.types";
 import styles from "@/styles/members.module.css";
 
