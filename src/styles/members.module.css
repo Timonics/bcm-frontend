@@ -1,0 +1,948 @@
+/* =============================================
+   MEMBERS PAGE
+   Styles for all components on the members page.
+   Componentized — each section has its own block.
+   ============================================= */
+
+/* =============================================
+   PAGE WRAPPER
+   Full height flex column container.
+   ============================================= */
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* =============================================
+   PAGE HEADER
+   Title + subtitle + action buttons row
+   ============================================= */
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pageTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pageTitle {
+  font-size: 22px;
+  font-weight: 800;
+  color: #222B45;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.pageSubtitle {
+  font-size: 14px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* Header action buttons row */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Import CSV button — outline style */
+.importBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #222B45;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease,
+              background 0.15s ease;
+  white-space: nowrap;
+}
+
+.importBtn:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+  color: #009AF4;
+}
+
+/* Add Member button — filled blue */
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #009AF4;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 154, 244, 0.25);
+  transition: background 0.15s ease,
+              box-shadow 0.15s ease,
+              transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.addBtn:hover {
+  background: #0086d6;
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.35);
+  transform: translateY(-1px);
+}
+
+/* =============================================
+   FILTER CARD
+   White card containing search + dropdowns
+   ============================================= */
+.filterCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Top row — search input + filter/export buttons */
+.filterTopRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Search input wrapper */
+.searchWrapper {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Search icon inside input */
+.searchIcon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: #8F9BB3;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* Search input */
+.searchInput {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 44px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #222B45;
+  background: #F7F9FC;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease,
+              background 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.searchInput::placeholder {
+  color: #C5CEE0;
+  font-size: 14px;
+}
+
+.searchInput:focus {
+  border-color: #009AF4;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 154, 244, 0.08);
+}
+
+/* Right side buttons — filters + export */
+.filterBtnGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Filters toggle button */
+.filtersBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #222B45;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s ease,
+              background 0.15s ease;
+  white-space: nowrap;
+}
+
+.filtersBtn:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+  color: #009AF4;
+}
+
+/* Filter count badge on filters button */
+.filterBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #009AF4;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+/* Export button */
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #222B45;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease,
+              background 0.15s ease;
+  white-space: nowrap;
+}
+
+.exportBtn:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+  color: #009AF4;
+}
+
+/* =============================================
+   FILTER DROPDOWNS ROW
+   5 dropdowns in a row — collapses on mobile
+   ============================================= */
+.filterDropdowns {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+/* Dropdown group — label + select */
+.dropdownGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Label above dropdown */
+.dropdownLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8F9BB3;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* Native select element */
+.dropdown {
+  height: 40px;
+  padding: 0 32px 0 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #222B45;
+  background: #ffffff;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F9BB3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: border-color 0.15s ease,
+              box-shadow 0.15s ease;
+}
+
+.dropdown:focus {
+  border-color: #009AF4;
+  box-shadow: 0 0 0 3px rgba(0, 154, 244, 0.08);
+}
+
+/* Active filter — has a value selected */
+.dropdownActive {
+  border-color: #009AF4;
+  background-color: #EEF4FF;
+  color: #009AF4;
+  font-weight: 600;
+}
+
+/* =============================================
+   ACTIVE FILTER PILLS
+   Shows selected filters as dismissible pills
+   ============================================= */
+.activePills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Single active filter pill */
+.filterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #EEF4FF;
+  color: #009AF4;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px 4px 12px;
+}
+
+/* Remove pill button */
+.pillRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: #009AF4;
+  cursor: pointer;
+  padding: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: background 0.15s ease;
+}
+
+.pillRemove:hover {
+  background: rgba(0, 154, 244, 0.15);
+}
+
+/* Clear all filters link */
+.clearAllBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0;
+  margin-left: 4px;
+  transition: color 0.15s ease;
+}
+
+.clearAllBtn:hover {
+  color: #dc2626;
+}
+
+/* =============================================
+   STATS ROW
+   4 stat cards with colored left border
+   ============================================= */
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+/* Single stat card */
+.statCard {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #EDF1F7;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border-left: 4px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+.statCardLabel {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0;
+  font-weight: 500;
+}
+
+.statCardValue {
+  font-size: 28px;
+  font-weight: 800;
+  color: #222B45;
+  margin: 0;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+/* =============================================
+   TABLE CARD
+   White card wrapping the members table
+   ============================================= */
+.tableCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+/* Table wrapper — horizontal scroll on mobile */
+.tableWrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Table element */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+}
+
+/* Table header row */
+.tableHead {
+  background: #F7F9FC;
+  border-bottom: 1px solid #EDF1F7;
+}
+
+/* Table header cell */
+.th {
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8F9BB3;
+  text-align: left;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+/* Table body row */
+.tr {
+  border-bottom: 1px solid #EDF1F7;
+  transition: background 0.12s ease;
+}
+
+.tr:last-child {
+  border-bottom: none;
+}
+
+.tr:hover {
+  background: #F7F9FC;
+}
+
+/* Table cell */
+.td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #222B45;
+  vertical-align: middle;
+}
+
+/* =============================================
+   MEMBER NAME CELL
+   Avatar circle + name + ID stacked
+   ============================================= */
+.memberNameCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Avatar circle with initials */
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #222B45;
+  flex-shrink: 0;
+}
+
+.memberName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.memberId {
+  font-size: 12px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* =============================================
+   UNIT PILLS
+   Small pills for each unit tag
+   ============================================= */
+.unitPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.unitPill {
+  background: #F7F9FC;
+  color: #8F9BB3;
+  border: 1px solid #EDF1F7;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* =============================================
+   STATUS PILLS
+   Colored pills for Baptism, ETS, Active etc.
+   ============================================= */
+.statusPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Base status pill */
+.statusPill {
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* Individual status colors */
+.statusActive {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.statusBaptism {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.statusETS {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.statusPreYouth {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.statusSuspended {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+}
+
+.statusOvergrown {
+  background: #ffedd5;
+  color: #ea580c;
+  border: 1px solid #fdba74;
+}
+
+/* =============================================
+   FLAG ICONS
+   Colored icons in the Flags column
+   ============================================= */
+.flagCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flagBirthday {
+  color: #2563eb;
+}
+
+.flagWarning {
+  color: #f59e0b;
+}
+
+.flagSuspended {
+  color: #dc2626;
+}
+
+/* =============================================
+   ACTION BUTTONS
+   Eye, edit, delete icon buttons per row
+   ============================================= */
+.actionButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #8F9BB3;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: #F7F9FC;
+  color: #222B45;
+}
+
+.actionBtnDelete:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* =============================================
+   SKELETON LOADER
+   Animated shimmer rows — shown during loading.
+   Header remains visible while rows shimmer.
+   ============================================= */
+.skeletonRow {
+  border-bottom: 1px solid #EDF1F7;
+}
+
+.skeletonCell {
+  padding: 14px 16px;
+}
+
+/* Shimmer animation base */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #F7F9FC 25%,
+    #EDF1F7 50%,
+    #F7F9FC 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Different shimmer widths for variety */
+.shimmerFull { width: 100%; height: 16px; }
+.shimmerMd { width: 70%; height: 14px; }
+.shimmerSm { width: 50%; height: 14px; }
+.shimmerXs { width: 30%; height: 14px; }
+
+/* Avatar shimmer — circle */
+.shimmerAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Name cell shimmer — avatar + two lines */
+.shimmerNameCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shimmerNameLines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+/* =============================================
+   PAGINATION
+   Bottom row with page numbers + prev/next
+   ============================================= */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-top: 1px solid #EDF1F7;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* "Showing 1-10 of 1,284 members" text */
+.paginationInfo {
+  font-size: 13px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+.paginationInfoBold {
+  font-weight: 700;
+  color: #222B45;
+}
+
+/* Page buttons row */
+.pageButtons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Single page button */
+.pageBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: none;
+  border: 1.5px solid #EDF1F7;
+  color: #222B45;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease,
+              border-color 0.15s ease,
+              color 0.15s ease;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: #EEF4FF;
+  border-color: #009AF4;
+  color: #009AF4;
+}
+
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Active page button */
+.pageBtnActive {
+  background: #009AF4;
+  border-color: #009AF4;
+  color: #ffffff;
+}
+
+.pageBtnActive:hover {
+  background: #0086d6 !important;
+  border-color: #0086d6 !important;
+  color: #ffffff !important;
+}
+
+/* Ellipsis between page numbers */
+.pageEllipsis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  color: #8F9BB3;
+  font-size: 13px;
+}
+
+/* =============================================
+   MOBILE CARD VIEW
+   Shown instead of table on small screens.
+   Each member rendered as a card.
+   ============================================= */
+.mobileCards {
+  display: none;
+}
+
+.memberCard {
+  padding: 16px;
+  border-bottom: 1px solid #EDF1F7;
+}
+
+.memberCard:last-child {
+  border-bottom: none;
+}
+
+.memberCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.memberCardIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.memberCardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.memberCardMetaItem {
+  font-size: 12px;
+  color: #8F9BB3;
+  background: #F7F9FC;
+  border: 1px solid #EDF1F7;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.memberCardActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+
+/* md — 5 filter dropdowns become 2-3 cols */
+@media (max-width: 1100px) {
+  .filterDropdowns {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .statsRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .filterDropdowns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .statsRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filterTopRow {
+    flex-wrap: wrap;
+  }
+
+  .searchWrapper {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Below 640px — switch to card view, hide table */
+@media (max-width: 639px) {
+  .tableWrapper {
+    display: none;
+  }
+
+  .mobileCards {
+    display: block;
+  }
+
+  .filterDropdowns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .statsRow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (max-width: 479px) {
+  .filterDropdowns {
+    grid-template-columns: 1fr;
+  }
+
+  .statsRow {
+    grid-template-columns: 1fr;
+  }
+
+  .pageTitle {
+    font-size: 18px;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .importBtn,
+  .addBtn {
+    flex: 1;
+    justify-content: center;
+  }
+}
