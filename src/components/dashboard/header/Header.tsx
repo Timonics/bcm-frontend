@@ -35,6 +35,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/attendance": "Attendance",
   "/dashboard/reports": "Reports",
   "/dashboard/settings": "Settings",
+  "/dashboard/members/add": "Add Member",
 };
 
 interface HeaderProps {
