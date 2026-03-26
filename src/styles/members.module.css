@@ -696,35 +696,26 @@
    Trending "ghost" style skeleton loader.
    ============================================= */
 
+/* =============================================
+   SKELETON SHIMMER
+   Pure opacity pulse — no left/right movement.
+   Calm breathing effect, ultra faint.
+   ============================================= */
+
 /* Base shimmer block.
-   Ultra soft gradient — almost white to barely grey.
-   Faint border adds definition without harsh contrast.
-   Slow wave animation feels premium and calm. */
+   Solid very light grey — pulses opacity only.
+   No gradient wave — just a gentle fade in and out. */
 .shimmer {
-  background: linear-gradient(
-    90deg,
-    #fafbfc 0%,
-    #f0f3f7 40%,
-    #e8edf5 55%,
-    #f0f3f7 70%,
-    #fafbfc 100%
-  );
-  background-size: 300% 100%;
-  animation: shimmerWave 2s ease-in-out infinite;
+  background-color: #EEF2F7;
   border-radius: 6px;
-  border: 1px solid rgba(0, 154, 244, 0.06);
+  border: 1px solid #E8EDF5;
+  animation: pulse 1.8s ease-in-out infinite;
 }
 
-@keyframes shimmerWave {
-  0% {
-    background-position: 100% 0;
-  }
-  50% {
-    background-position: 0% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
+@keyframes pulse {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.45; }
+  100% { opacity: 1; }
 }
 
 /* Full width shimmer block */
@@ -733,50 +724,36 @@
   height: 14px;
 }
 
-/* 70% width — for names, longer text */
+/* 70% width — names, longer text */
 .shimmerMd {
   width: 70%;
   height: 13px;
 }
 
-/* 50% width — for medium text */
+/* 50% width — medium text */
 .shimmerSm {
   width: 50%;
   height: 13px;
 }
 
-/* 30% width — for IDs, short values */
+/* 30% width — IDs, short values */
 .shimmerXs {
   width: 30%;
   height: 12px;
 }
 
-/* Avatar shimmer — perfectly circular
-   Slightly more visible border for the circle */
+/* Avatar shimmer — circular, same pulse */
 .shimmerAvatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
-  border: 1px solid rgba(0, 154, 244, 0.08);
-  background: linear-gradient(135deg, #f0f4fb 0%, #e4ebf5 50%, #f0f4fb 100%);
-  background-size: 200% 200%;
-  animation: shimmerAvatar 2s ease-in-out infinite;
+  background-color: #E8EDF5;
+  border: 1px solid #DDE4EF;
+  animation: pulse 1.8s ease-in-out infinite;
 }
 
-@keyframes shimmerAvatar {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-/* Name cell — avatar circle + stacked lines */
+/* Name cell — avatar + stacked lines */
 .shimmerNameCell {
   display: flex;
   align-items: center;
@@ -789,6 +766,20 @@
   flex-direction: column;
   gap: 7px;
   flex: 1;
+}
+
+/* Skeleton row styling */
+.skeletonRow {
+  border-bottom: 1px solid #F3F6FB;
+}
+
+.skeletonRow:nth-child(even) {
+  background: #FAFCFF;
+}
+
+/* Skeleton cell padding */
+.skeletonCell {
+  padding: 16px 16px;
 }
 
 /* =============================================
