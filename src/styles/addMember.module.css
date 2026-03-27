@@ -1,0 +1,896 @@
+/* =============================================
+   ADD MEMBER PAGE
+   Styles for the 4-step Add Member form.
+   Uses floating label inputs (border-bottom only)
+   and native selects for dropdowns.
+   ============================================= */
+
+/* =============================================
+   PAGE WRAPPER
+   ============================================= */
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* =============================================
+   PAGE HEADER
+   Title + subtitle + back to members link
+   ============================================= */
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8F9BB3;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 8px;
+  transition: color 0.15s ease;
+  width: fit-content;
+}
+
+.backLink:hover {
+  color: #009AF4;
+}
+
+.pageTitle {
+  font-size: 22px;
+  font-weight: 800;
+  color: #222B45;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.pageSubtitle {
+  font-size: 14px;
+  color: #8F9BB3;
+  margin: 0;
+}
+
+/* =============================================
+   STEPPER CARD
+   Shows the 4 steps with progress indicators
+   ============================================= */
+.stepperCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 28px 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Horizontal row of steps */
+.stepperRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* Single step item */
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  position: relative;
+}
+
+/* Connector line between steps */
+.stepItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: #EDF1F7;
+  z-index: 0;
+  transition: background 0.3s ease;
+}
+
+/* Completed connector line — green */
+.stepItem.completed:not(:last-child)::after {
+  background: #22c55e;
+}
+
+/* Step circle */
+.stepCircle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #EDF1F7;
+  background: #ffffff;
+  position: relative;
+  z-index: 1;
+  transition: background 0.3s ease,
+              border-color 0.3s ease;
+  flex-shrink: 0;
+}
+
+/* Pending step — gray */
+.stepCirclePending {
+  border-color: #EDF1F7;
+  background: #F7F9FC;
+}
+
+/* Active step — blue */
+.stepCircleActive {
+  border-color: #009AF4;
+  background: #009AF4;
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.3);
+}
+
+/* Completed step — green */
+.stepCircleCompleted {
+  border-color: #22c55e;
+  background: #22c55e;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+}
+
+/* Step icon inside circle */
+.stepIcon {
+  width: 20px;
+  height: 20px;
+  color: #8F9BB3;
+}
+
+.stepIconActive {
+  color: #ffffff;
+}
+
+.stepIconCompleted {
+  color: #ffffff;
+}
+
+/* Step text below circle */
+.stepText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.stepLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8F9BB3;
+  transition: color 0.3s ease;
+}
+
+.stepLabelActive {
+  color: #009AF4;
+}
+
+.stepLabelCompleted {
+  color: #22c55e;
+}
+
+.stepSublabel {
+  font-size: 11px;
+  color: #C5CEE0;
+}
+
+/* =============================================
+   FORM CARD
+   White card wrapping each step's form fields
+   ============================================= */
+.formCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Section heading inside form card */
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0 0 4px 0;
+}
+
+.sectionSubtitle {
+  font-size: 14px;
+  color: #8F9BB3;
+  margin: 0 0 28px 0;
+}
+
+/* Divider between sub-sections */
+.sectionDivider {
+  height: 1px;
+  background: #EDF1F7;
+  margin: 28px 0;
+}
+
+/* Sub-section heading e.g. "Location Information" */
+.subSectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0 0 20px 0;
+}
+
+/* =============================================
+   FORM GRID
+   Responsive grid for field layout
+   ============================================= */
+
+/* Two equal columns */
+.formGrid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 28px;
+}
+
+/* Three equal columns */
+.formGrid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px 28px;
+}
+
+/* Single full-width column */
+.formGrid1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+/* =============================================
+   FLOATING LABEL INPUT
+   Border-bottom only style.
+   Label floats up on focus or when filled.
+   ============================================= */
+
+/* Wrapper — provides relative position for floating label */
+.fieldWrapper {
+  position: relative;
+  padding-top: 20px;
+}
+
+/* Floating label */
+.floatingLabel {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  font-size: 16px;
+  color: #8F9BB3;
+  pointer-events: none;
+  transition: top 0.2s ease,
+              font-size 0.2s ease,
+              color 0.2s ease;
+  font-family: inherit;
+  background: transparent;
+}
+
+/* Required asterisk */
+.requiredMark {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+/* Label floated up state — applied when input has value or is focused */
+.floatingLabelUp {
+  top: 0;
+  font-size: 12px;
+  color: #009AF4;
+  font-weight: 600;
+}
+
+/* Label in error state */
+.floatingLabelError {
+  top: 0;
+  font-size: 12px;
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* The actual text input — border-bottom only */
+.floatingInput {
+  width: 100%;
+  height: 44px;
+  padding: 8px 0 8px 0;
+  font-size: 16px;
+  font-family: inherit;
+  color: #222B45;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid #EDF1F7;
+  border-radius: 0;
+  outline: none;
+  transition: border-color 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.floatingInput::placeholder {
+  color: transparent;
+}
+
+.floatingInput:focus {
+  border-bottom-color: #009AF4;
+}
+
+.floatingInput:focus + .floatingLabel,
+.floatingInput:not(:placeholder-shown) + .floatingLabel {
+  top: 0;
+  font-size: 12px;
+  color: #009AF4;
+  font-weight: 600;
+}
+
+/* Error state border */
+.floatingInputError {
+  border-bottom-color: #ef4444;
+}
+
+/* Auto-calculated field — read-only */
+.floatingInputReadonly {
+  background: #F7F9FC;
+  color: #8F9BB3;
+  cursor: not-allowed;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #EDF1F7;
+  border-bottom: 1px solid #EDF1F7;
+  font-weight: 600;
+}
+
+/* Error message below field */
+.fieldError {
+  font-size: 12px;
+  color: #ef4444;
+  margin-top: 4px;
+  display: block;
+}
+
+/* =============================================
+   SELECT FIELD
+   Bordered select — used for dropdowns
+   ============================================= */
+.selectGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selectLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #222B45;
+}
+
+.selectLabelRequired::after {
+  content: " *";
+  color: #ef4444;
+}
+
+.select {
+  width: 100%;
+  height: 48px;
+  padding: 0 36px 0 14px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #222B45;
+  background: #ffffff;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238F9BB3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.select:focus {
+  border-color: #009AF4;
+  box-shadow: 0 0 0 3px rgba(0, 154, 244, 0.08);
+}
+
+.selectError {
+  border-color: #ef4444;
+}
+
+.selectDisabled {
+  background-color: #F7F9FC;
+  color: #C5CEE0;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* =============================================
+   CHECKBOX GRID
+   Multi-select option cards e.g. Member Status
+   ============================================= */
+.checkboxGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.checkboxGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* Single checkbox card */
+.checkboxCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease,
+              background 0.15s ease;
+  background: #ffffff;
+  user-select: none;
+}
+
+.checkboxCard:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+}
+
+/* Selected state */
+.checkboxCardSelected {
+  border-color: #009AF4;
+  background: #EEF4FF;
+}
+
+/* The actual checkbox input — hidden, we style the card */
+.checkboxInput {
+  width: 18px;
+  height: 18px;
+  accent-color: #009AF4;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checkboxLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222B45;
+  cursor: pointer;
+}
+
+/* =============================================
+   BAND DISABLED BANNER
+   Orange warning shown when band is locked
+   ============================================= */
+.bandDisabledBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.bandDisabledIcon {
+  width: 20px;
+  height: 20px;
+  color: #ea580c;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bandDisabledTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ea580c;
+  margin: 0 0 3px 0;
+}
+
+.bandDisabledDesc {
+  font-size: 13px;
+  color: #c2410c;
+  margin: 0;
+}
+
+/* =============================================
+   BAPTISM DETAILS BOX
+   Shown when baptismStatus === "Baptized"
+   ============================================= */
+.baptismDetailsBox {
+  background: #F7F9FC;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 4px;
+  border: 1px solid #EDF1F7;
+}
+
+/* =============================================
+   INFO BANNER
+   Blue info notice — used on step 3 and step 4
+   ============================================= */
+.infoBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #EEF4FF;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.infoBannerIcon {
+  width: 18px;
+  height: 18px;
+  color: #009AF4;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.infoBannerText {
+  font-size: 14px;
+  color: #1e40af;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* =============================================
+   REVIEW STEP — Step 4
+   Summary cards per section with Edit buttons
+   ============================================= */
+.reviewSection {
+  background: #F7F9FC;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid #EDF1F7;
+}
+
+.reviewSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.reviewSectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #222B45;
+  margin: 0;
+}
+
+.reviewSectionIcon {
+  width: 20px;
+  height: 20px;
+  color: #009AF4;
+}
+
+.reviewEditBtn {
+  background: none;
+  border: none;
+  color: #009AF4;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.15s ease;
+}
+
+.reviewEditBtn:hover {
+  color: #0086d6;
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+
+.reviewField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reviewFieldLabel {
+  font-size: 12px;
+  color: #8F9BB3;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.reviewFieldValue {
+  font-size: 15px;
+  color: #222B45;
+  font-weight: 500;
+}
+
+.reviewFieldEmpty {
+  color: #C5CEE0;
+  font-style: italic;
+}
+
+/* Review pills for multi-select values */
+.reviewPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reviewPill {
+  background: #EEF4FF;
+  color: #009AF4;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+/* Verify banner at bottom of review */
+.verifyBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #EEF4FF;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.verifyBannerIcon {
+  width: 20px;
+  height: 20px;
+  color: #009AF4;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.verifyBannerContent {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.verifyBannerTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e40af;
+  margin: 0;
+}
+
+.verifyBannerDesc {
+  font-size: 13px;
+  color: #3b82f6;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* =============================================
+   NAVIGATION FOOTER
+   Previous + step indicator + Next/Submit
+   ============================================= */
+.navFooter {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #EDF1F7;
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.stepIndicator {
+  font-size: 14px;
+  color: #8F9BB3;
+  font-weight: 500;
+}
+
+/* Previous button — outline */
+.prevBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #222B45;
+  border: 1.5px solid #EDF1F7;
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease,
+              background 0.15s ease;
+}
+
+.prevBtn:hover {
+  border-color: #009AF4;
+  background: #EEF4FF;
+  color: #009AF4;
+}
+
+.prevBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Next button — filled blue */
+.nextBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #009AF4;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 154, 244, 0.25);
+  transition: background 0.15s ease,
+              box-shadow 0.15s ease,
+              transform 0.1s ease;
+}
+
+.nextBtn:hover {
+  background: #0086d6;
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.35);
+  transform: translateY(-1px);
+}
+
+.nextBtn:active {
+  transform: translateY(0);
+}
+
+/* Submit button — filled blue with check icon */
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #009AF4;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 154, 244, 0.25);
+  transition: background 0.15s ease,
+              box-shadow 0.15s ease,
+              transform 0.1s ease;
+}
+
+.submitBtn:hover {
+  background: #0086d6;
+  box-shadow: 0 4px 12px rgba(0, 154, 244, 0.35);
+  transform: translateY(-1px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Spinner inside submit button */
+.spinnerIcon {
+  width: 16px;
+  height: 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 768px) {
+  .formCard {
+    padding: 20px 16px;
+  }
+
+  .stepperCard {
+    padding: 20px 16px;
+  }
+
+  .navFooter {
+    padding: 16px;
+  }
+
+  .formGrid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid3 {
+    grid-template-columns: 1fr;
+  }
+
+  .checkboxGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .checkboxGrid3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .reviewGrid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stepper — hide labels on very small screens */
+  .stepLabel {
+    font-size: 11px;
+  }
+
+  .stepSublabel {
+    display: none;
+  }
+
+  .stepCircle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkboxGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .checkboxGrid3 {
+    grid-template-columns: 1fr;
+  }
+
+  .stepLabel {
+    display: none;
+  }
+
+  .pageWrapper {
+    gap: 14px;
+  }
+}
