@@ -11,7 +11,9 @@ export interface BackendCallOptions {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 if (!BASE_URL) {
-  throw new Error("❌ NEXT_PUBLIC_API_URL is not defined in environment variables");
+  throw new Error(
+    "❌ NEXT_PUBLIC_API_URL is not defined in environment variables",
+  );
 }
 
 export async function callBackend(options: BackendCallOptions) {
@@ -32,7 +34,13 @@ export async function callBackend(options: BackendCallOptions) {
   console.log("🚀 [API REQUEST]", method, url, { data, params });
   try {
     const response = await axios(config);
-    console.log("✅ [API RESPONSE]", method, url, response.status, response.data);
+    console.log(
+      "✅ [API RESPONSE]",
+      method,
+      url,
+      response.status,
+      response.data,
+    );
     return {
       success: true,
       data: response.data.data ?? response.data,
@@ -40,7 +48,8 @@ export async function callBackend(options: BackendCallOptions) {
     };
   } catch (error: any) {
     const status = error.response?.status || 500;
-    const message = error.response?.data?.message || error.message || "Unknown error";
+    const message =
+      error.response?.data?.message || error.message || "Unknown error";
     const errors = error.response?.data?.errors || null;
     console.error("❌ [API ERROR]", method, url, status, message, errors);
     return {
@@ -53,14 +62,27 @@ export async function callBackend(options: BackendCallOptions) {
 }
 
 export const api = {
-  get: (path: string, options: Partial<Omit<BackendCallOptions, "method" | "path">> = {}) =>
-    callBackend({ method: "GET", path, ...options }),
-  post: (path: string, data?: any, options: Partial<Omit<BackendCallOptions, "method" | "path" | "data">> = {}) =>
-    callBackend({ method: "POST", path, data, ...options }),
-  put: (path: string, data?: any, options: Partial<Omit<BackendCallOptions, "method" | "path" | "data">> = {}) =>
-    callBackend({ method: "PUT", path, data, ...options }),
-  patch: (path: string, data?: any, options: Partial<Omit<BackendCallOptions, "method" | "path" | "data">> = {}) =>
-    callBackend({ method: "PATCH", path, data, ...options }),
-  delete: (path: string, options: Partial<Omit<BackendCallOptions, "method" | "path">> = {}) =>
-    callBackend({ method: "DELETE", path, ...options }),
+  get: (
+    path: string,
+    options: Partial<Omit<BackendCallOptions, "method" | "path">> = {},
+  ) => callBackend({ method: "GET", path, ...options }),
+  post: (
+    path: string,
+    data?: any,
+    options: Partial<Omit<BackendCallOptions, "method" | "path" | "data">> = {},
+  ) => callBackend({ method: "POST", path, data, ...options }),
+  put: (
+    path: string,
+    data?: any,
+    options: Partial<Omit<BackendCallOptions, "method" | "path" | "data">> = {},
+  ) => callBackend({ method: "PUT", path, data, ...options }),
+  patch: (
+    path: string,
+    data?: any,
+    options: Partial<Omit<BackendCallOptions, "method" | "path" | "data">> = {},
+  ) => callBackend({ method: "PATCH", path, data, ...options }),
+  delete: (
+    path: string,
+    options: Partial<Omit<BackendCallOptions, "method" | "path">> = {},
+  ) => callBackend({ method: "DELETE", path, ...options }),
 };
