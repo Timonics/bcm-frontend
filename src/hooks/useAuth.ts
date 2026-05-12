@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AuthService } from "@/services/auth.service";
-import type { LoginCredentials } from "@/types/auth.types";
+import { useAuthStore } from "@/stores/auth.store";
+import type { LoginCredentials, OtpVerificationCredentials } from "@/types/auth.types";
 
 export const authKeys = {
   all: ["auth"] as const,
@@ -14,8 +15,10 @@ export const authKeys = {
 export function useAuth() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const setAccessToken = useAuthStore((state) => state.setAccessToken);
+  const clearAccessToken = useAuthStore((state) => state.clearAccessToken);
 
-  // LOGIN
+  // LOGIN - Step 1: Send email, password, role
   const {
     mutate: login,
     mutateAsync: loginAsync,
@@ -30,18 +33,60 @@ export function useAuth() {
       }
       return response;
     },
-    onSuccess: (response) => {
-      const { user } = response.data || {};
-      if (user?.fullName) {
-        localStorage.setItem("adminName", user.fullName);
-      }
-      queryClient.setQueryData(authKeys.user(), user);
-      toast.success(`Welcome back, ${user?.fullName || "Admin"}!`);
-      router.push("/dashboard/welcome");
+    onSuccess: (response, credentials) => {
+      // Store email and role for OTP verification
+      localStorage.setItem("pendingEmail", credentials.email);
+      localStorage.setItem("pendingRole", credentials.role);
+      
+      toast.success("OTP code sent to your email. Please check your inbox.");
+      router.push("/verify");
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onError: (error: any) => {
       toast.error(error?.message || "Login failed. Please check your credentials.");
+    },
+  });
+
+  // VERIFY OTP - Step 2: Send email, otp, role to get auth tokens
+  const {
+    mutate: verifyOtp,
+    mutateAsync: verifyOtpAsync,
+    isPending: isVerifyingOtp,
+    error: verifyOtpError,
+    isSuccess: isVerifyOtpSuccess,
+  } = useMutation({
+    mutationFn: async (credentials: OtpVerificationCredentials) => {
+      const response = await AuthService.verifyOtp({
+        email: credentials.email,
+        otpCode: credentials.otpCode,
+        role: "Super Admin",
+      });
+      if (!response.success) {
+        throw new Error(response.message);
+      }
+      return response;
+    },
+    onSuccess: (response) => {
+      const { user, accessToken } = response.data || {};
+
+      // Store auth token in Zustand and cookie before redirecting to protected routes.
+      if (accessToken) {
+        setAccessToken(accessToken);
+      }
+      
+      // Clear pending auth data
+      localStorage.removeItem("pendingEmail");
+      localStorage.removeItem("pendingRole");
+      
+      queryClient.setQueryData(authKeys.user(), user);
+      toast.success(`Welcome back, ${user?.fullName || "Admin"}!`);
+
+      // Redirect to dashboard
+      router.push("/dashboard");
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (error: any) => {
+      toast.error(error?.message || "OTP verification failed. Please try again.");
     },
   });
 
@@ -55,7 +100,9 @@ export function useAuth() {
   } = useMutation({
     mutationFn: async () => true,
     onSuccess: () => {
-      localStorage.removeItem("adminName");
+      clearAccessToken();
+      localStorage.removeItem("pendingEmail");
+      localStorage.removeItem("pendingRole");
       queryClient.clear();
       toast.success("Logged out successfully");
       router.push("/login");
@@ -71,6 +118,11 @@ export function useAuth() {
     isLoggingIn,
     loginError,
     isLoginSuccess,
+    verifyOtp,
+    verifyOtpAsync,
+    isVerifyingOtp,
+    verifyOtpError,
+    isVerifyOtpSuccess,
     logout,
     logoutAsync,
     isLoggingOut,

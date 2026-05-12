@@ -14,6 +14,7 @@ import { motion, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle, Loader } from "lucide-react";
 import { churchInfo } from "@/data/church-info";
+import { useAuth } from "@/hooks/useAuth";
 import styles from "@/styles/verify.module.css";
 
 /** Card enters from y:50 scale:0.95 opacity:0 */
@@ -93,24 +94,28 @@ export default function VerifyPage() {
   /** Router for navigation */
   const router = useRouter();
 
+  /** Get verifyOtp mutation from useAuth hook */
+  const { verifyOtp, isVerifyingOtp } = useAuth();
+
   /** 6-digit verification code input state */
   const [code, setCode] = useState("");
 
-  /** Loading state for the verify action */
-  const [isVerifying, setIsVerifying] = useState(false);
+  /**
+   * Email and role from localStorage (set during login flow).
+   * Initialized as empty to prevent hydration mismatch.
+   * Updated in useEffect on client-side only.
+   */
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("");
 
   /**
- * Email address shown in the success banner.
- * Read directly from localStorage on render —
- * no useEffect needed since this is client-only.
- * Falls back to empty string if not found.
- */
-const email =
-  typeof window !== "undefined"
-    ? localStorage.getItem("verifyEmail") || ""
-    : "";
-
-  
+   * Hydrate email and role from localStorage on client-side only.
+   * This ensures server and client render the same initial value.
+   */
+  useEffect(() => {
+    setEmail(localStorage.getItem("pendingEmail") || "");
+    setRole(localStorage.getItem("pendingRole") || "");
+  }, []);
 
   /**
    * handleCodeChange
@@ -124,25 +129,19 @@ const email =
 
   /**
    * handleVerify
-   * TODO: Wire up to backend verification endpoint.
-   * Backend team owns the actual OTP verification logic.
-   * This is a UI stub that simulates the loading state.
+   * Calls the verifyOtp mutation with email, otp code, and role.
+   * On success: useAuth redirects to /dashboard/welcome
+   * On error: useAuth shows error toast
    */
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (code.length !== 6) return;
-    setIsVerifying(true);
+    if (code.length !== 6 || !email || !role) return;
 
-    /**
-     * TODO: Replace this with actual API call.
-     * Example: await AuthService.verifyOtp({ email, code })
-     * On success: router.push("/dashboard/welcome")
-     * On failure: show error message
-     */
-    setTimeout(() => {
-      setIsVerifying(false);
-      router.push("/dashboard/welcome");
-    }, 1500);
+    verifyOtp({
+      email,
+      otpCode: code,
+      role,
+    });
   };
 
   return (
@@ -259,7 +258,7 @@ const email =
                 placeholder="000000"
                 className={styles.codeInput}
                 maxLength={6}
-                disabled={isVerifying}
+                disabled={isVerifyingOtp}
                 autoComplete="one-time-code"
                 autoFocus
               />
@@ -268,10 +267,10 @@ const email =
             {/** SUBMIT BUTTON */}
             <button
               type="submit"
-              disabled={isVerifying || code.length !== 6}
+              disabled={isVerifyingOtp || code.length !== 6}
               className={styles.submitBtn}
             >
-              {isVerifying ? (
+              {isVerifyingOtp ? (
                 <>
                   <Loader className={styles.spinnerIcon} aria-hidden="true" />
                   Verifying...
