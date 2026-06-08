@@ -1,22 +1,19 @@
+// types/auth.types.ts
 export interface LoginCredentials {
   email: string;
   password: string;
-  role: string;
+  role: string;               // "Super Admin" or other roles
 }
 
-export interface OtpVerificationCredentials {
+export interface VerifyOtpPayload {
   email: string;
   otpCode: string;
   role: string;
 }
 
-export interface AuthResponse {
-  accessToken: string;
-  refreshToken?: string;
-  user: {
-    id: string;
-    email: string;
-    fullName: string;
-    roles: string[];
-  };
+export interface User {
+  id?: string;
+  email?: string;
+  fullName?: string;
+  role?: string;
 }

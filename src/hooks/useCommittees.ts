@@ -1,279 +1,292 @@
-/**
- * useCommittees.ts
- *
- * Custom hook for managing committees/projects data.
- * Uses React Query for caching, loading states.
- * Handles filtering and data fetching.
- */
+"use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
-import { CommitteeService } from "@/services/committee.service";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { CommitteesService } from "@/services/committee.service";
+import type {
+  ApiProject,
+  ProjectsQueryParams,
+  ApiProjectStatus,
+  ApiProjectType,
+  UpdateProjectPayload,
+} from "@/types/committees-api.types";
 import type {
   Project,
   ProjectFilters,
   ProjectsStats,
-  ProjectType,
-  CommitteeLeader,
-  CommitteeMember,
-  ProjectHistory,
 } from "@/types/committees.types";
+
+// ---------- Transform API Project -> UI Project ----------
+const mapApiProjectToUIProject = (apiProject: ApiProject): Project => {
+  // Map status: "active" -> "Active", "planned" -> "Planned", "completed" -> "Completed"
+  let uiStatus: "Active" | "Planned" | "Completed" = "Planned";
+  if (apiProject.status === "active") uiStatus = "Active";
+  if (apiProject.status === "planned") uiStatus = "Planned";
+  if (apiProject.status === "completed") uiStatus = "Completed";
+  // "archived" is not shown in main list
+
+  return {
+    id: apiProject.id,
+    projectName: apiProject.name,
+    projectType: apiProject.projectType as any, // matches UI types
+    year: apiProject.year,
+    committeeSize: apiProject.committeeSize,
+    status: uiStatus,
+    startDate: apiProject.startDate,
+    endDate: apiProject.endDate,
+    description: apiProject.description,
+    progress: apiProject.progressPercent,
+  };
+};
+
+// ---------- Helper: Convert UI filters to API params ----------
+const filtersToApiParams = (
+  search: string,
+  selectedYear: string,
+  statusFilter: string,
+  typeFilter: string,
+  page: number,
+  limit: number,
+): ProjectsQueryParams => {
+  const params: ProjectsQueryParams = {
+    search: search || undefined,
+    page,
+    limit,
+  };
+  if (selectedYear !== "all") params.year = parseInt(selectedYear);
+  if (statusFilter !== "all") {
+    // Map UI status to API status
+    if (statusFilter === "Active") params.status = "active";
+    if (statusFilter === "Planned") params.status = "planned";
+    if (statusFilter === "Completed") params.status = "completed";
+  }
+  if (typeFilter !== "all") params.projectType = typeFilter as ApiProjectType;
+  return params;
+};
+
+export const committeeKeys = {
+  all: ["committees"] as const,
+  lists: () => [...committeeKeys.all, "list"] as const,
+  list: (params: ProjectsQueryParams) =>
+    [...committeeKeys.lists(), params] as const,
+  details: () => [...committeeKeys.all, "detail"] as const,
+  detail: (id: string) => [...committeeKeys.details(), id] as const,
+  stats: () => [...committeeKeys.all, "stats"] as const,
+};
 
 export function useCommittees() {
   const queryClient = useQueryClient();
-
-  // State
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedYear, setSelectedYear] = useState("2025");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "Active" | "Completed" | "Planned"
-  >("all");
-  const [typeFilter, setTypeFilter] = useState<"all" | ProjectType>("all");
+  const [selectedYear, setSelectedYear] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [viewMode, setViewMode] = useState<"list" | "detail" | "archive">(
-    "list",
+  const [viewMode, setViewMode] = useState<"list" | "archive">("list");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+
+  // Build API params
+  const apiParams = useMemo(
+    () =>
+      filtersToApiParams(
+        searchQuery,
+        selectedYear,
+        statusFilter,
+        typeFilter,
+        currentPage,
+        pageSize,
+      ),
+    [searchQuery, selectedYear, statusFilter, typeFilter, currentPage],
   );
 
-  // Build filters object
-  const filters: ProjectFilters = useMemo(() => {
-    return {
-      search: searchQuery || undefined,
-      year: selectedYear,
-      status: statusFilter,
-      projectType: typeFilter,
-    };
-  }, [searchQuery, selectedYear, statusFilter, typeFilter]);
-
-  // Fetch projects
+  // Query: list of projects
   const {
-    data: projects = [],
+    data: projectsData,
     isLoading,
-    isError,
-    error,
+    refetch,
   } = useQuery({
-    queryKey: ["committees", filters],
-    queryFn: () => CommitteeService.getProjects(filters),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    queryKey: committeeKeys.list(apiParams),
+    queryFn: () => CommitteesService.getProjects(apiParams),
+    staleTime: 5 * 60 * 1000,
   });
 
-  // Fetch stats (derived from projects)
-  const { data: stats, isLoading: isLoadingStats } = useQuery({
-    queryKey: ["committees-stats", projects],
-    queryFn: () => CommitteeService.getProjectStats(projects),
-    enabled: projects.length > 0,
+  // Query: stats
+  const { data: statsData } = useQuery({
+    queryKey: committeeKeys.stats(),
+    queryFn: () => CommitteesService.getStats(),
+    staleTime: 10 * 60 * 1000,
   });
 
-  // Create mutation
+  // Transform projects to UI format
+  const projects: Project[] = useMemo(() => {
+    if (!projectsData?.data) return [];
+    return projectsData.data.map(mapApiProjectToUIProject);
+  }, [projectsData]);
+
+  const stats: ProjectsStats = {
+    activeProjects: statsData?.activeProjects ?? 0,
+    currentYearCommittees: statsData?.committeesThisYear ?? 0,
+    totalCommitteeMembers: statsData?.totalCommitteeMembers ?? 0,
+    archivedProjects: statsData?.archivedProjects ?? 0,
+  };
+
+  // Pagination info
+  const totalItems = projectsData?.total ?? 0;
+  const totalPages = projectsData?.totalPages ?? 1;
+
+  // Mutations
   const createMutation = useMutation({
-    mutationFn: (data: Partial<Project>) =>
-      CommitteeService.createProject(data),
+    mutationFn: (project: Project) => {
+      // Convert UI project to API payload
+      const payload = {
+        name: project.projectName,
+        projectType: project.projectType as ApiProjectType,
+        year: project.year,
+        description: project.description,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        status:
+          project.status === "Active"
+            ? "active"
+            : ("planned" as ApiProjectStatus),
+      };
+      return CommitteesService.createProject(payload);
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["committees"] });
+      toast.success("Project created");
+      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
       setIsCreateModalOpen(false);
     },
+    onError: (error: any) =>
+      toast.error(error?.message || "Failed to create project"),
   });
 
-  // Update mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Project> }) =>
-      CommitteeService.updateProject(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["committees"] });
-      setIsEditModalOpen(false);
-      setSelectedProject(null);
-    },
-  });
-
-  // Delete mutation
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => CommitteeService.deleteProject(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["committees"] });
-      if (viewMode === "detail") {
-        setViewMode("list");
-        setSelectedProject(null);
+    mutationFn: ({ id, data }: { id: string; data: Partial<Project> }) => {
+      const payload: UpdateProjectPayload = {};
+      if (data.projectName !== undefined) payload.name = data.projectName;
+      if (data.projectType !== undefined)
+        payload.projectType = data.projectType as ApiProjectType;
+      if (data.year !== undefined) payload.year = data.year;
+      if (data.description !== undefined)
+        payload.description = data.description;
+      if (data.startDate !== undefined) payload.startDate = data.startDate;
+      if (data.endDate !== undefined) payload.endDate = data.endDate;
+      if (data.status !== undefined) {
+        payload.status =
+          data.status === "Active"
+            ? "active"
+            : data.status === "Planned"
+              ? "planned"
+              : "completed";
       }
+      return CommitteesService.updateProject(id, payload);
     },
+    onSuccess: () => {
+      toast.success("Project updated");
+      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+      setIsEditModalOpen(false);
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Failed to update project"),
   });
 
-  // Stats with defaults
-  const defaultStats: ProjectsStats = {
-    activeProjects: 0,
-    currentYearCommittees: 0,
-    totalCommitteeMembers: 0,
-    archivedProjects: 0,
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => CommitteesService.deleteProject(id),
+    onSuccess: () => {
+      toast.success("Project archived/deleted");
+      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+      setIsEditModalOpen(false);
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Failed to delete project"),
+  });
+
+  const completeMutation = useMutation({
+    mutationFn: (id: string) => CommitteesService.completeProject(id),
+    onSuccess: () => {
+      toast.success("Project marked as completed");
+      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+    },
+    onError: (error: any) =>
+      toast.error(error?.message || "Failed to mark as completed"),
+  });
+
+  // Wrapper functions for the UI
+  const createProject = (project: Project) => createMutation.mutate(project);
+  const updateProject = ({
+    id,
+    data,
+  }: {
+    id: string;
+    data: Partial<Project>;
+  }) => updateMutation.mutate({ id, data });
+  const deleteProject = (id: string) => deleteMutation.mutate(id);
+  const completeProject = (id: string) => completeMutation.mutate(id);
+
+  // Reset page when filters change
+  const handleSetSearchQuery = (query: string) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
+  };
+  const handleSetSelectedYear = (year: string) => {
+    setSelectedYear(year);
+    setCurrentPage(1);
+  };
+  const handleSetStatusFilter = (status: string) => {
+    setStatusFilter(status);
+    setCurrentPage(1);
+  };
+  const handleSetTypeFilter = (type: string) => {
+    setTypeFilter(type);
+    setCurrentPage(1);
   };
 
   return {
     // Data
-    projects: projects,
-    stats: stats || defaultStats,
-    isLoading: isLoading || isLoadingStats,
-    isError,
-    error,
-
-    // Filter state
+    projects,
+    stats,
+    isLoading,
+    // Filters
     searchQuery,
-    setSearchQuery,
+    setSearchQuery: handleSetSearchQuery,
     selectedYear,
-    setSelectedYear,
+    setSelectedYear: handleSetSelectedYear,
     statusFilter,
-    setStatusFilter,
+    setStatusFilter: handleSetStatusFilter,
     typeFilter,
-    setTypeFilter,
+    setTypeFilter: handleSetTypeFilter,
     showFilters,
     setShowFilters,
+    // UI State
     openMenuId,
     setOpenMenuId,
-
-    // Modal state
     isCreateModalOpen,
     setIsCreateModalOpen,
     isEditModalOpen,
     setIsEditModalOpen,
     selectedProject,
     setSelectedProject,
-
-    // View mode
     viewMode,
     setViewMode,
-
     // Actions
-    createProject: createMutation.mutate,
-    updateProject: updateMutation.mutate,
-    deleteProject: deleteMutation.mutate,
-
-    // Loading states
-    isCreating: createMutation.isPending,
-    isUpdating: updateMutation.isPending,
-    isDeleting: deleteMutation.isPending,
-  };
-}
-
-/**
- * useProjectDetail
- * Hook for fetching a single project with its leadership, members, and history
- */
-export function useProjectDetail(projectId: string | null) {
-  const queryClient = useQueryClient();
-  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-  const [selectedLeaderRole, setSelectedLeaderRole] = useState<string | null>(null);
-
-  // Fetch project
-  const {
-    data: project,
-    isLoading: isLoadingProject,
-    isError: isProjectError,
-  } = useQuery({
-    queryKey: ["project", projectId],
-    queryFn: () => CommitteeService.getProjectById(projectId!),
-    enabled: !!projectId,
-  });
-
-  // Fetch history
-  const {
-    data: history = [],
-    isLoading: isLoadingHistory,
-  } = useQuery({
-    queryKey: ["project-history", projectId],
-    queryFn: () => CommitteeService.getProjectHistory(projectId!),
-    enabled: !!projectId,
-  });
-
-  // Fetch leadership
-  const {
-    data: leadership = [],
-    isLoading: isLoadingLeadership,
-  } = useQuery({
-    queryKey: ["project-leadership", projectId],
-    queryFn: () => CommitteeService.getCommitteeLeadership(projectId!),
-    enabled: !!projectId,
-  });
-
-  // Fetch members
-  const {
-    data: members = [],
-    isLoading: isLoadingMembers,
-  } = useQuery({
-    queryKey: ["project-members", projectId],
-    queryFn: () => CommitteeService.getCommitteeMembers(projectId!),
-    enabled: !!projectId,
-  });
-
-  // Update project mutation
-  const updateProjectMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<Project> }) =>
-      CommitteeService.updateProject(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["committees"] });
-    },
-  });
-
-  // Delete project mutation
-  const deleteProjectMutation = useMutation({
-    mutationFn: (id: string) => CommitteeService.deleteProject(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["committees"] });
-    },
-  });
-
-  // Assign leadership mutation
-  const assignLeadershipMutation = useMutation({
-    mutationFn: (assignment: any) =>
-      CommitteeService.assignLeadership(projectId!, assignment),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project-leadership", projectId] });
-    },
-  });
-
-  // Assign member mutation
-  const assignMemberMutation = useMutation({
-    mutationFn: (assignment: any) =>
-      CommitteeService.assignMember(projectId!, assignment),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project-members", projectId] });
-      // Also update project committee size
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-    },
-  });
-
-  // Remove member mutation
-  const removeMemberMutation = useMutation({
-    mutationFn: (memberId: string) =>
-      CommitteeService.removeMember(projectId!, memberId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project-members", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-    },
-  });
-
-  const isLoading = isLoadingProject || isLoadingHistory || isLoadingLeadership || isLoadingMembers;
-
-  return {
-    project,
-    history,
-    leadership,
-    members,
-    isLoading,
-    isError: isProjectError,
-    selectedMemberId,
-    selectedLeaderRole,
-    setSelectedMemberId,
-    setSelectedLeaderRole,
-    updateProject: updateProjectMutation.mutate,
-    deleteProject: deleteProjectMutation.mutate,
-    assignLeadership: assignLeadershipMutation.mutate,
-    assignMember: assignMemberMutation.mutate,
-    removeMember: removeMemberMutation.mutate,
-    isUpdating: updateProjectMutation.isPending,
-    isDeleting: deleteProjectMutation.isPending,
-    isAssigning: assignLeadershipMutation.isPending,
-    isAddingMember: assignMemberMutation.isPending,
-    isRemovingMember: removeMemberMutation.isPending,
+    createProject,
+    updateProject,
+    deleteProject,
+    completeProject,
+    // Pagination (optional, you might need to wire up)
+    currentPage,
+    setPage: setCurrentPage,
+    totalPages,
+    totalItems,
   };
 }

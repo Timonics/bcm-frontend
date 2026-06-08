@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/backend/:path*",
+        destination: "http://109.123.252.164:3009/:path*",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

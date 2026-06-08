@@ -1,229 +1,216 @@
+// hooks/useMembers.ts
 "use client";
 
-/**
- * useMembers.ts
- *
- * Data hook for the Members page.
- * Uses React Query for all server state:
- * - Automatic loading/error states
- * - Caching and background refetching
- * - Stale-while-revalidate behavior
- *
- * This hook only manages UI state (filters, page)
- * locally. Everything else is React Query's job.
- *
- * When real API is connected, only MemberService
- * needs updating — this hook stays exactly the same.
- */
-
-import { useState, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MemberService } from "@/services/members.service";
-import type { MemberFilters } from "@/types/members.types";
+import type { ApiMember, MembersQueryParams } from "@/types/member-api.types";
+import type {
+  Member,
+  MemberFilters,
+  PaginationState,
+  Gender,
+  Band,
+  Unit,
+  MemberClass,
+  MemberStatus,
+} from "@/types/members.types";
+import { calculateAge } from "@/lib/utils";
 
-/** localStorage key for persisting filters across reloads */
-const FILTERS_STORAGE_KEY = "bcm_members_filters";
+// ---------- Helper: Transform API member -> UI Member ----------
+// This mapping needs to be adjusted when you have real bandId/unitId mappings.
+// For now, it uses placeholder mappings. Replace with your actual data.
+const mapApiMemberToUIMember = (apiMember: ApiMember): Member => {
+  // Placeholder band ID -> name mapping. Replace with real IDs from your backend.
+  const bandMap: Record<string, Band> = {
+    "band-choir-id": "Choir Band",
+    "band-youth-id": "Youth Band",
+    "band-children-id": "Children's Band",
+    "band-men-id": "Men's Band",
+    "band-women-id": "Women's Band",
+  };
+  const unitMap: Record<string, Unit> = {
+    "unit-music-id": "Music Ministry",
+    "unit-media-id": "Media Team",
+    "unit-ushering-id": "Ushering",
+    "unit-teaching-id": "Teaching",
+    "unit-protocol-id": "Protocol",
+    "unit-firstaid-id": "First Aid",
+  };
 
-/** Number of members per page */
-const PAGE_SIZE = 10;
+  // Derive band name from bandId (or leave as empty string)
+  const bandName = apiMember.bandId ? (bandMap[apiMember.bandId] || "Unknown Band") : "";
 
-/** Default empty filter state — shows all members */
-const DEFAULT_FILTERS: MemberFilters = {
-  search: "",
-  gender: "",
-  band: "",
-  unit: "",
-  memberClass: "",
-  status: "",
+  // Map unitIds to unit names
+  const unitNames = (apiMember.unitIds || []).map((id: string) => unitMap[id] || id);
+
+  // Derive statuses from suspensionStatus and other flags
+  const statuses: MemberStatus[] = [];
+  if (apiMember.suspensionStatus === "active") statuses.push("Active");
+  if (apiMember.suspensionStatus === "suspended") statuses.push("Suspended");
+  // Add other statuses based on your business logic (e.g., Baptism, Pre Youth, ETS)
+  // if (apiMember.enrollPreYouth) statuses.push("Pre Youth");
+
+  // Derive flag
+  let flag: "birthday" | "warning" | "suspended" | "none" = "none";
+  if (apiMember.suspensionStatus === "suspended") flag = "suspended";
+  // Add birthday check if needed
+
+  // Avatar color and initials
+  const fullName = `${apiMember.firstName} ${apiMember.surname}`;
+  const initials = fullName
+    .split(" ")
+    .map((n: string) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+  const avatarColor = `hsl(${parseInt(apiMember.id.slice(0, 8), 16) % 360}, 70%, 55%)`;
+
+  return {
+    id: apiMember.id,
+    memberCode: apiMember.memberCode,
+    name: fullName,
+    gender: apiMember.gender === "male" ? "Male" : "Female",
+    age: calculateAge(apiMember.dob),
+    band: bandName as Band,
+    units: unitNames as Unit[],
+    statuses,
+    memberClass: "Foundation", // TODO: derive from classBatchIds or separate endpoint
+    flag,
+    initials,
+    avatarColor,
+  };
 };
 
-/**
- * getInitialFilters
- * Reads persisted filter state from localStorage.
- * Falls back to DEFAULT_FILTERS if nothing stored
- * or if JSON parse fails.
- */
-function getInitialFilters(): MemberFilters {
-  if (typeof window === "undefined") return DEFAULT_FILTERS;
-  try {
-    const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-    if (stored) return JSON.parse(stored) as MemberFilters;
-  } catch {
-    /** Ignore parse errors */
-  }
-  return DEFAULT_FILTERS;
-}
-
-/**
- * QUERY KEYS
- * Centralized query key factory for the members module.
- * React Query uses these to cache and invalidate queries.
- * Keep all member query keys here for easy management.
- */
-export const memberKeys = {
-  /** Base key for all member queries */
-  all: ["members"] as const,
-
-  /** Key for the paginated + filtered members list */
-  list: (filters: MemberFilters, page: number) =>
-    [...memberKeys.all, "list", filters, page] as const,
-
-  /** Key for the summary stats */
-  stats: () => [...memberKeys.all, "stats"] as const,
+// ---------- Helper: Convert UI filters to API query params ----------
+const filtersToApiParams = (
+  filters: MemberFilters,
+  page: number,
+  pageSize: number
+): MembersQueryParams => {
+  const params: MembersQueryParams = {
+    search: filters.search || undefined,
+    gender: filters.gender === "Male" ? "male" : filters.gender === "Female" ? "female" : undefined,
+    // TODO: map band name -> bandId (requires fetching bands list)
+    // bandId: bandNameToId[filters.band],
+    // unitId: unitNameToId[filters.unit],
+    // classBatchId: classNameToId[filters.memberClass],
+    status: filters.status === "Active" ? "active" : filters.status === "Suspended" ? "suspended" : undefined,
+    limit: pageSize,
+    page,
+  };
+  return params;
 };
 
-/**
- * useMembers
- * Main data hook for the Members page.
- *
- * Returns:
- * - members        — current page data
- * - pagination     — page metadata
- * - filters        — current active filters
- * - isLoading      — true while fetching (for skeleton)
- * - isFetching     — true on background refetch
- * - stats          — summary counts for stat cards
- * - setFilters     — update filters + persist to localStorage
- * - clearFilters   — reset all filters
- * - setPage        — navigate to a specific page
- * - activeFilterCount — number of active non-search filters
- */
 export function useMembers() {
-  /**
-   * filters — local UI state.
-   * Persisted to localStorage on every change so
-   * filters survive page reload.
-   */
-  const [filters, setFiltersState] = useState<MemberFilters>(getInitialFilters);
-
-  /**
-   * currentPage — local UI state.
-   * Resets to 1 whenever filters change.
-   */
+  // Local state for filters and pagination
+  const [filters, setFilters] = useState<MemberFilters>({
+    search: "",
+    gender: "",
+    band: "",
+    unit: "",
+    memberClass: "",
+    status: "",
+  });
   const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10; // or get from UI config
 
-  /**
-   * membersQuery
-   * Fetches the paginated filtered members list.
-   *
-   * React Query handles:
-   * - isLoading (first fetch, no cached data)
-   * - isFetching (any fetch including background)
-   * - data caching keyed by [filters, page]
-   * - automatic refetch on window focus
-   *
-   * staleTime: 30s — data stays fresh for 30 seconds
-   * before React Query considers it stale and refetches.
-   */
-  const membersQuery = useQuery({
-    queryKey: memberKeys.list(filters, currentPage),
-    queryFn: () => MemberService.getMembers(filters, currentPage, PAGE_SIZE),
-    staleTime: 30_000
+  // Compute API query params
+  const apiParams = useMemo(
+    () => filtersToApiParams(filters, currentPage, pageSize),
+    [filters, currentPage, pageSize]
+  );
+
+  // Query for members list
+  const {
+    data: membersData,
+    isLoading: membersLoading,
+    isFetching,
+    error: membersError,
+  } = useQuery({
+    queryKey: ["members", apiParams],
+    queryFn: () => MemberService.getMembers(apiParams),
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  /**
-   * statsQuery
-   * Fetches the 4 summary stat counts.
-   * Runs once on mount — rarely changes.
-   * staleTime: 5 minutes
-   */
-  const statsQuery = useQuery({
-    queryKey: memberKeys.stats(),
-    queryFn: () => MemberService.getMemberStats(),
-    staleTime: 5 * 60 * 1000,
+  console.log("Raw membersData:", membersData);
+
+  // Query for stats
+  const { data: statsData, isLoading: statsLoading } = useQuery({
+    queryKey: ["member-stats"],
+    queryFn: () => MemberService.getStats(),
+    staleTime: 10 * 60 * 1000,
   });
 
-  /**
-   * setFilters
-   * Updates filter state, persists to localStorage,
-   * and resets pagination back to page 1.
-   */
-  const setFilters = useCallback((newFilters: MemberFilters) => {
-    setFiltersState(newFilters);
-    setCurrentPage(1);
-    try {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
-    } catch {
-      /** Ignore storage write errors */
-    }
-  }, []);
+  // Transform members
+  const members: Member[] = useMemo(() => {
+    if (!membersData?.data) return [];
+    return membersData.data.map(mapApiMemberToUIMember);
+  }, [membersData]);
 
-  /**
-   * clearFilters
-   * Resets all filters to defaults, clears localStorage,
-   * and resets to page 1.
-   */
-  const clearFilters = useCallback(() => {
-    setFiltersState(DEFAULT_FILTERS);
-    setCurrentPage(1);
-    try {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
-    } catch {
-      /** Ignore storage errors */
-    }
-  }, []);
+  // Compute total items and total pages
+  const totalItems = membersData?.total ?? 0;
+  const totalPages = Math.ceil(totalItems / pageSize);
 
-  /**
-   * setPage
-   * Navigates to a specific page number.
-   * Does not reset filters.
-   */
-  const setPage = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
-
-  /**
-   * activeFilterCount
-   * Counts non-empty, non-search filter fields.
-   * Drives the badge number on the Filters button.
-   */
-  const activeFilterCount = Object.entries(filters).filter(
-    ([key, value]) => key !== "search" && value !== "",
-  ).length;
-
-  /** Pagination metadata derived from query response */
-  const pagination = {
+  const pagination: PaginationState = {
     currentPage,
-    pageSize: PAGE_SIZE,
-    totalItems: membersQuery.data?.total ?? 0,
+    pageSize,
+    totalItems,
+  };
+
+  // Stats object
+  const stats = {
+    total: statsData?.totalMembers ?? 0,
+    active: statsData?.active ?? 0,
+    overgrown: statsData?.overgrown ?? 0,
+    suspended: statsData?.suspended ?? 0,
+  };
+
+  // Helper: clear all filters
+  const clearFilters = () => {
+    setFilters({
+      search: "",
+      gender: "",
+      band: "",
+      unit: "",
+      memberClass: "",
+      status: "",
+    });
+    setCurrentPage(1); // reset to first page when filters change
+  };
+
+  // Count active filters (excluding search?)
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.gender) count++;
+    if (filters.band) count++;
+    if (filters.unit) count++;
+    if (filters.memberClass) count++;
+    if (filters.status) count++;
+    return count;
+  }, [filters]);
+
+  // isLoading: true only on first load, not on refetch
+  const isLoading = !membersData && (membersLoading || isFetching);
+  const isError = !!membersError && !membersData; // only show error if we have no data
+
+  // Set page (also handle invalid page numbers)
+  const setPage = (page: number) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
   };
 
   return {
-    /** Current page of member data — empty array while loading */
-    members: membersQuery.data?.data ?? [],
-
-    /** Pagination metadata */
-    pagination,
-
-    /** Active filter state */
+    members,
     filters,
-
-    /**
-     * isLoading — true only on the very first fetch
-     * when there is no cached data yet.
-     * This is what drives the skeleton loader.
-     */
-    isLoading: membersQuery.isFetching,
-
-    /**
-     * isFetching — true on any fetch including
-     * background refetches with cached data showing.
-     * Use this for subtle loading indicators.
-     */
-    isFetching: membersQuery.isFetching,
-
-    /** Stats for the 4 summary cards */
-    stats: statsQuery.data ?? {
-      total: 0,
-      active: 0,
-      overgrown: 0,
-      suspended: 0,
-    },
-
-    /** Filter actions */
+    pagination,
+    isLoading,
+    statsLoading,
+    stats,
     setFilters,
     clearFilters,
     setPage,
     activeFilterCount,
+    isError,
   };
 }

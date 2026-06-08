@@ -144,7 +144,7 @@ export default function LoginPage() {
    * Runs client-side validation before calling login.
    * Sends email, password, and role to backend.
    */
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 

@@ -1,216 +1,87 @@
-/**
- * attendance.service.ts
- *
- * API service layer for the Attendance Management module.
- * All methods return raw data — React Query handles
- * caching, loading states, and error states.
- *
- * TODO: Replace mock implementations with real API calls when backend is ready.
- * Base URL is read from NEXT_PUBLIC_API_URL in .env.local
- */
-
+// services/attendance.service.ts
 import { api } from "@/lib/api";
 import type {
-  AttendanceRecord,
-  AttendanceFilters,
-  AttendanceStats,
+  ApiAttendanceSession,
+  CreateAttendanceData,
+  QuickCountPayload,
 } from "@/types/attendance.types";
 
-// Mock data
-import { MOCK_ATTENDANCE_RECORDS, MOCK_ATTENDANCE_STATS } from "@/data/attendance.mock";
-
-/**
- * applyFilters
- * Client-side filter logic used by mock service.
- * Real API will handle filtering server-side.
- * Remove this when connecting real backend.
- */
-function applyFilters(
-  records: AttendanceRecord[],
-  filters: AttendanceFilters
-): AttendanceRecord[] {
-  return records.filter((record) => {
-    /** Search — matches event name, type, or location */
-    if (filters.search) {
-      const query = filters.search.toLowerCase();
-      const matchesName = record.eventName.toLowerCase().includes(query);
-      const matchesType = record.eventType.toLowerCase().includes(query);
-      const matchesLocation = record.location.toLowerCase().includes(query);
-      if (!matchesName && !matchesType && !matchesLocation) return false;
-    }
-
-    /** Event Type */
-    if (filters.eventType && filters.eventType !== "all") {
-      if (record.eventType !== filters.eventType) return false;
-    }
-
-    /** Status */
-    if (filters.status && filters.status !== "all") {
-      if (record.status !== filters.status) return false;
-    }
-
-    /** Date Range */
-    if (filters.dateRange && filters.dateRange !== "all") {
-      const recordDate = new Date(record.date);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      switch (filters.dateRange) {
-        case "today":
-          const todayStr = today.toISOString().split("T")[0];
-          if (record.date !== todayStr) return false;
-          break;
-        case "week":
-          const weekAgo = new Date();
-          weekAgo.setDate(weekAgo.getDate() - 7);
-          if (recordDate < weekAgo) return false;
-          break;
-        case "month":
-          const monthAgo = new Date();
-          monthAgo.setMonth(monthAgo.getMonth() - 1);
-          if (recordDate < monthAgo) return false;
-          break;
-        case "year":
-          const yearAgo = new Date();
-          yearAgo.setFullYear(yearAgo.getFullYear() - 1);
-          if (recordDate < yearAgo) return false;
-          break;
-      }
-    }
-
-    return true;
-  });
-}
-
 export class AttendanceService {
-  /**
-   * getAttendanceRecords
-   * Returns filtered list of attendance records.
-   *
-   * MOCK: Filters MOCK_ATTENDANCE_RECORDS in memory.
-   * Simulates network delay so skeleton loader shows.
-   *
-   * TODO: Replace with real API call:
-   * const response = await api.get<AttendanceApiResponse>(
-   *   "/attendance/records",
-   *   { params: { ...filters, page, pageSize } }
-   * );
-   * return response.data;
-   */
-  static async getAttendanceRecords(
-    filters: AttendanceFilters
-  ): Promise<AttendanceRecord[]> {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    const filtered = applyFilters(MOCK_ATTENDANCE_RECORDS, filters);
-    return filtered;
+  private static BASE_URL = "/attendance";
+
+  // ---------- Sessions ----------
+  static async getSessions(params: {
+    startDate?: string;
+    endDate?: string;
+    type?: string;
+    status?: string;
+  }): Promise<ApiAttendanceSession[]> {
+    const query = new URLSearchParams();
+    if (params.startDate) query.append("startDate", params.startDate);
+    if (params.endDate) query.append("endDate", params.endDate);
+    if (params.type) query.append("type", params.type);
+    if (params.status) query.append("status", params.status);
+    const url = `${this.BASE_URL}/sessions${query.toString() ? `?${query}` : ""}`;
+    const response = await api.get(url);
+    if (!response.success) throw new Error(response.message || "Failed to fetch sessions");
+    return response.data;
   }
 
-  /**
-   * getAttendanceStats
-   * Returns summary statistics for attendance.
-   *
-   * TODO: Replace with:
-   * const response = await api.get("/attendance/stats");
-   * return response.data;
-   */
-  static async getAttendanceStats(): Promise<AttendanceStats> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return MOCK_ATTENDANCE_STATS;
+  static async getSessionById(id: string): Promise<ApiAttendanceSession> {
+    const response = await api.get(`${this.BASE_URL}/sessions/${id}`);
+    if (!response.success) throw new Error(response.message || "Session not found");
+    return response.data;
   }
 
-  /**
-   * getAttendanceRecordById
-   * Returns a single attendance record by ID.
-   *
-   * TODO: Replace with:
-   * const response = await api.get(`/attendance/records/${id}`);
-   * return response.data;
-   */
-  static async getAttendanceRecordById(id: string): Promise<AttendanceRecord | null> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const record = MOCK_ATTENDANCE_RECORDS.find((r) => r.id === id);
-    return record || null;
-  }
-
-  /**
-   * createAttendanceRecord
-   * Creates a new attendance record.
-   *
-   * TODO: Replace with:
-   * const response = await api.post("/attendance/records", data);
-   * return response.data;
-   */
-  static async createAttendanceRecord(
-    data: Partial<AttendanceRecord>
-  ): Promise<AttendanceRecord> {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    const newRecord: AttendanceRecord = {
-      id: `att${Date.now()}`,
-      date: data.date || new Date().toISOString().split("T")[0],
-      eventType: data.eventType || "Sunday Service",
-      eventName: data.eventName || "",
-      location: data.location || "",
-      totalAttendance: data.totalAttendance || 0,
-      adults: data.adults || 0,
-      youth: data.youth || 0,
-      children: data.children || 0,
-      firstTimers: data.firstTimers || 0,
-      notes: data.notes,
-      recordedBy: data.recordedBy || "Admin User",
-      status: data.status || "Pending",
+  static async createSession(payload: CreateAttendanceData): Promise<ApiAttendanceSession> {
+    // Transform CreateAttendanceData to what the API expects
+    const apiPayload = {
+      title: payload.title,
+      sessionType: payload.type,
+      sessionDate: payload.date,
+      attendanceMode: payload.mode,
+      markingMode: "Manual",           // default, can be adjusted later
+      description: payload.description,
     };
-
-    return newRecord;
+    const response = await api.post(`${this.BASE_URL}/sessions`, apiPayload);
+    if (!response.success) throw new Error(response.message || "Failed to create session");
+    return response.data;
   }
 
-  /**
-   * updateAttendanceRecord
-   * Updates an existing attendance record.
-   *
-   * TODO: Replace with:
-   * const response = await api.put(`/attendance/records/${id}`, data);
-   * return response.data;
-   */
-  static async updateAttendanceRecord(
-    id: string,
-    data: Partial<AttendanceRecord>
-  ): Promise<AttendanceRecord> {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    const existing = MOCK_ATTENDANCE_RECORDS.find((r) => r.id === id);
-    if (!existing) throw new Error("Attendance record not found");
-
-    return {
-      ...existing,
-      ...data,
-    };
+  static async deleteSession(id: string): Promise<void> {
+    // If backend adds DELETE endpoint, replace this. For now, throw.
+    throw new Error("Deletion not supported by API");
   }
 
-  /**
-   * deleteAttendanceRecord
-   * Deletes an attendance record.
-   *
-   * TODO: Replace with:
-   * await api.delete(`/attendance/records/${id}`);
-   */
-  static async deleteAttendanceRecord(id: string): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 800));
+  static async closeSession(id: string): Promise<void> {
+    const response = await api.put(`${this.BASE_URL}/sessions/${id}/close`);
+    if (!response.success) throw new Error(response.message || "Failed to close session");
   }
 
-  /**
-   * exportAttendanceRecords
-   * Exports attendance records as CSV.
-   *
-   * TODO: Replace with actual API export endpoint
-   */
-  static async exportAttendanceRecords(filters: AttendanceFilters): Promise<Blob> {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    const csvContent = "Date,Event Name,Event Type,Location,Total Attendance,Adults,Youth,Children,First Timers,Status\n";
-    const records = await this.getAttendanceRecords(filters);
-    const rows = records.map((r) =>
-      `${r.date},${r.eventName},${r.eventType},${r.location},${r.totalAttendance},${r.adults},${r.youth},${r.children},${r.firstTimers},${r.status}`
-    ).join("\n");
-    return new Blob([csvContent + rows], { type: "text/csv" });
+  static async submitQuickCount(id: string, payload: QuickCountPayload): Promise<void> {
+    const response = await api.post(`${this.BASE_URL}/sessions/${id}/quick-count`, payload);
+    if (!response.success) throw new Error(response.message || "Failed to submit quick count");
+  }
+
+  // ---------- Reports ----------
+  static async getReports(params: { startDate?: string; endDate?: string; groupBy?: string }) {
+    const query = new URLSearchParams();
+    if (params.startDate) query.append("startDate", params.startDate);
+    if (params.endDate) query.append("endDate", params.endDate);
+    if (params.groupBy) query.append("groupBy", params.groupBy);
+    const response = await api.get(`${this.BASE_URL}/reports?${query}`);
+    if (!response.success) throw new Error(response.message || "Failed to fetch reports");
+    return response.data;
+  }
+
+  // ---------- Export ----------
+  static async exportSessions(params: { startDate?: string; endDate?: string; type?: string }) {
+    const query = new URLSearchParams();
+    if (params.startDate) query.append("startDate", params.startDate);
+    if (params.endDate) query.append("endDate", params.endDate);
+    if (params.type) query.append("type", params.type);
+    const response = await api.get(`${this.BASE_URL}/export?${query}`, { responseType: "blob" } as any);
+    if (!response.success) throw new Error(response.message || "Export failed");
+    return response.data as Blob;
   }
 }

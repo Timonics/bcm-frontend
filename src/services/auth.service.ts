@@ -1,29 +1,29 @@
-import { LoginCredentials, OtpVerificationCredentials } from "@/types/auth.types";
+import { LoginCredentials, VerifyOtpPayload } from "@/types/auth.types";
 import { api } from "@/lib/api";
 
 export class AuthService {
-  /**
-   * adminLogin
-   * Step 1 of login flow
-   * Sends email, password, and role to backend
-   * Backend sends OTP to email
-   */
-  static adminLogin(credentials: LoginCredentials) {
-    return api.post("/auth/login", credentials);
+  private static BASE_URL = "/auth";
+
+  static async adminLogin(credentials: LoginCredentials) {
+    const response = await api.post(`${this.BASE_URL}/login`, credentials);
+    if (!response.success) {
+      throw new Error(response.message || "Login failed");
+    }
+    return response;
   }
 
-  /**
-   * verifyOtp
-   * Step 2 of login flow
-   * Verifies the OTP code sent to email
-   * Returns auth tokens and user data
-   */
-  static verifyOtp(credentials: OtpVerificationCredentials) {
-    return api.post("/auth/verify-otp", credentials);
+  static async verifyOtp(payload: VerifyOtpPayload) {
+    const response = await api.post(`${this.BASE_URL}/verify-otp`, payload);
+    if (!response.success) {
+      throw new Error(response.message || "OTP verification failed");
+    }
+    return response;
   }
 
-  static async adminLogout(): Promise<void> {
-    // TODO: Implement logout endpoint when backend is ready
-    return;
+  static async logout(): Promise<void> {
+    const response = await api.post(`${this.BASE_URL}/logout`);
+    if (!response.success) {
+      throw new Error(response.message || "Logout failed");
+    }
   }
 }

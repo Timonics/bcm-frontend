@@ -1,114 +1,122 @@
-/**
- * member.service.ts
- *
- * API service layer for the Members module.
- * All methods return raw data — React Query handles
- * caching, loading states, and error states.
- *
- * The api instance from @/lib/api sends cookies
- * automatically via withCredentials: true.
- *
- * TODO: Replace mock implementations with real
- * API calls when backend is ready.
- * Base URL is read from NEXT_PUBLIC_API_URL in .env.local
- */
-
-import { MOCK_MEMBERS, getMockStats } from "@/data/members.mock";
+// services/member.service.ts
+import { api } from "@/lib/api";
 import type {
-  Member,
-  MemberFilters,
+  ApiMember,
   MembersApiResponse,
-} from "@/types/members.types";
-
-/**
- * applyFilters
- * Client-side filter logic used by mock service.
- * Real API will handle filtering server-side.
- * Remove this when connecting real backend.
- */
-function applyFilters(members: Member[], filters: MemberFilters): Member[] {
-  return members.filter((member) => {
-
-    /** Search — matches name or member ID */
-    if (filters.search) {
-      const query = filters.search.toLowerCase();
-      const matchesName = member.name.toLowerCase().includes(query);
-      const matchesId = member.id.toLowerCase().includes(query);
-      if (!matchesName && !matchesId) return false;
-    }
-
-    /** Gender */
-    if (filters.gender && member.gender !== filters.gender) return false;
-
-    /** Band */
-    if (filters.band && member.band !== filters.band) return false;
-
-    /** Unit */
-    if (filters.unit && !member.units.includes(filters.unit)) return false;
-
-    /** Class */
-    if (
-      filters.memberClass &&
-      member.memberClass !== filters.memberClass
-    ) return false;
-
-    /** Status */
-    if (
-      filters.status &&
-      !member.statuses.includes(filters.status)
-    ) return false;
-
-    return true;
-  });
-}
+  MembersQueryParams,
+  MemberStatsResponse,
+  CreateMemberPayload,
+  UpdateMemberPayload,
+} from "@/types/member-api.types";
 
 export class MemberService {
+  private static BASE_URL = "/members";
 
   /**
-   * getMembers
-   * Returns a paginated filtered list of members.
-   *
-   * MOCK: Filters and slices MOCK_MEMBERS in memory.
-   * Simulates 1.5s network delay so skeleton loader shows.
-   *
-   * TODO: Replace with real API call:
-   * const response = await api.get<MembersApiResponse>(
-   *   "/members",
-   *   { params: { page, pageSize, ...filters } }
-   * );
-   * return response.data;
+   * Get paginated, filtered members list
    */
-  static async getMembers(
-    filters: MemberFilters,
-    page: number,
-    pageSize: number
-  ): Promise<MembersApiResponse> {
+  static async getMembers(params: MembersQueryParams): Promise<MembersApiResponse> {
+    const query = new URLSearchParams();
+    if (params.search) query.append("search", params.search);
+    if (params.gender) query.append("gender", params.gender);
+    if (params.bandId) query.append("bandId", params.bandId);
+    if (params.unitId) query.append("unitId", params.unitId);
+    if (params.classBatchId) query.append("classBatchId", params.classBatchId);
+    if (params.status) query.append("status", params.status);
+    if (params.limit) query.append("limit", String(params.limit));
+    if (params.page) query.append("page", String(params.page));
 
-    /** Simulate network latency */
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    const filtered = applyFilters(MOCK_MEMBERS, filters);
-    const start = (page - 1) * pageSize;
-    const data = filtered.slice(start, start + pageSize);
-
-    return {
-      data,
-      total: filtered.length,
-      page,
-      pageSize,
-    };
+    const url = `${this.BASE_URL}?${query.toString()}`;
+    const response = await api.get(url);
+    if (!response.success) {
+      throw new Error(response.message || "Failed to fetch members");
+    }
+    return response.data as MembersApiResponse;
   }
 
   /**
-   * getMemberStats
-   * Returns the 4 summary stat counts.
-   *
-   * TODO: Replace with:
-   * const response = await api.get("/members/stats");
-   * return response.data;
+   * Get member overview statistics (total, active, overgrown, suspended)
    */
-  static async getMemberStats() {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return getMockStats();
+  static async getStats(): Promise<MemberStatsResponse> {
+    const response = await api.get(`${this.BASE_URL}/overview`);
+    if (!response.success) {
+      throw new Error(response.message || "Failed to fetch member stats");
+    }
+    return response.data as MemberStatsResponse;
+  }
+
+  /**
+   * Get single member by ID
+   */
+  static async getMemberById(id: string): Promise<ApiMember> {
+    const response = await api.get(`${this.BASE_URL}/${id}`);
+    if (!response.success) {
+      throw new Error(response.message || "Member not found");
+    }
+    return response.data as ApiMember;
+  }
+
+  /**
+   * Create a new member
+   */
+  static async createMember(payload: CreateMemberPayload): Promise<ApiMember> {
+    const response = await api.post(this.BASE_URL, payload);
+    if (!response.success) {
+      throw new Error(response.message || "Failed to create member");
+    }
+    return response.data as ApiMember;
+  }
+
+  /**
+   * Update an existing member
+   */
+  static async updateMember(id: string, payload: UpdateMemberPayload): Promise<ApiMember> {
+    const response = await api.patch(`${this.BASE_URL}/${id}`, payload);
+    if (!response.success) {
+      throw new Error(response.message || "Failed to update member");
+    }
+    return response.data as ApiMember;
+  }
+
+  /**
+   * Delete a member (Super Admin only)
+   */
+  static async deleteMember(id: string): Promise<void> {
+    const response = await api.delete(`${this.BASE_URL}/${id}`);
+    if (!response.success) {
+      throw new Error(response.message || "Failed to delete member");
+    }
+  }
+
+  /**
+   * Import members from CSV (base64 file)
+   */
+  static async importMembers(fileBase64: string, filename: string): Promise<{ success: number; failed: number; errors: string[] }> {
+    const response = await api.post(`${this.BASE_URL}/import`, { fileBase64, filename });
+    if (!response.success) {
+      throw new Error(response.message || "Failed to import members");
+    }
+    return response.data;
+  }
+
+  /**
+   * Export members to CSV (download)
+   */
+  static async exportMembers(params: MembersQueryParams): Promise<Blob> {
+    const query = new URLSearchParams();
+    if (params.search) query.append("search", params.search);
+    if (params.gender) query.append("gender", params.gender);
+    if (params.bandId) query.append("bandId", params.bandId);
+    if (params.unitId) query.append("unitId", params.unitId);
+    if (params.classBatchId) query.append("classBatchId", params.classBatchId);
+    if (params.status) query.append("status", params.status);
+
+    const url = `${this.BASE_URL}/export/csv?${query.toString()}`;
+    // For download, we need a different axios config to get blob
+    const response = await api.get(url, { responseType: "blob" } as any);
+    if (!response.success) {
+      throw new Error("Failed to export members");
+    }
+    return response.data as Blob;
   }
 }

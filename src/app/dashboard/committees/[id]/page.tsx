@@ -9,7 +9,7 @@
  * Refactored to use CSS modules for styling.
  */
 
-import { useState } from "react";
+import { useState, useMemo } from "react";          // ✅ added useMemo
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,12 +41,66 @@ import {
   Archive,
   MoreVertical,
 } from "lucide-react";
-import { useProjectDetail } from "@/hooks/useCommittees";
+import { useProjectDetail } from "@/hooks/useProjectDetail";
 import EditProjectModal from "@/components/dashboard/committees/EditProjectModal";
 import AssignCommitteeMemberModal from "@/components/dashboard/committees/AssignCommitteeMemberModal";
 import { ProjectDetailSkeleton } from "@/components/dashboard/committees/ProjectDetailSkeleton";
-import type { Project } from "@/types/committees.types";
+import type { Project, LeadershipAssignment } from "@/types/committees.types";
 import styles from "@/styles/projectDetail.module.css";
+
+// ---------- Helper: transform raw API leadership assignments to UI shape ----------
+// The API returns assignments for any roles that are assigned.
+// We need to ensure exactly three roles (Chairperson, Secretary, Coordinator) exist.
+// const   transformLeadershipAssignments = (
+//   assignments: any[]  // raw from API (LeadershipAssignment from leadership service)
+// ): LeadershipAssignment[] => {
+//   const requiredRoles = ["Chairperson", "Secretary", "Coordinator"];
+
+//   // Create a map of existing assignments keyed by role name
+//   const roleMap = new Map();
+//   assignments.forEach((assign) => {
+//     const roleName = assign.role?.name;      // API has role.name
+//     if (roleName && requiredRoles.includes(roleName)) {
+//       roleMap.set(roleName, {
+//         roleId: assign.id,                   // assignment ID, not role template ID
+//         roleName: roleName,
+//         isAssigned: true,
+//         memberId: assign.memberId,
+//         memberName: assign.memberName,
+//         memberEmail: assign.memberEmail,
+//         memberPhone: assign.memberPhone,
+//         memberUnit: assign.memberUnit || "", // API may not have this; fallback
+//         tenureStart: assign.startDate,
+//         tenureEnd: assign.endDate,
+//         statusBadge: assign.statusBadge,     // "Active", "Due", "Expired"
+//         daysUntilExpiry: assign.daysUntilExpiry,
+//       });
+//     }
+//   });
+
+//   // Build final array with all three roles
+//   return requiredRoles.map((roleName) => {
+//     if (roleMap.has(roleName)) {
+//       return roleMap.get(roleName);
+//     } else {
+//       // Vacant role
+//       return {
+//         roleId: roleName,        // use role name as ID for vacant roles
+//         roleName: roleName,
+//         isAssigned: false,
+//         memberId: undefined,
+//         memberName: undefined,
+//         memberEmail: undefined,
+//         memberPhone: undefined,
+//         memberUnit: undefined,
+//         tenureStart: undefined,
+//         tenureEnd: undefined,
+//         statusBadge: "Vacant",
+//         daysUntilExpiry: undefined,
+//       };
+//     }
+//   });
+// };
 
 export default function ProjectDetailPage() {
   const params = useParams();
@@ -56,7 +110,7 @@ export default function ProjectDetailPage() {
   const {
     project,
     history,
-    leadership,
+    leadership,   // raw API assignments
     members,
     isLoading,
     isError,
@@ -71,6 +125,12 @@ export default function ProjectDetailPage() {
     deleteProject,
   } = useProjectDetail(projectId);
 
+  // Transform leadership to UI‑expected format (ensures all three roles)
+  // const leadership = useMemo(
+  //   () => transformLeadershipAssignments(rawLeadership),
+  //   [rawLeadership]
+  // );
+
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAssignMemberModalOpen, setIsAssignMemberModalOpen] = useState(false);
 
@@ -84,11 +144,12 @@ export default function ProjectDetailPage() {
   };
 
   const calculateTenureStatus = (
-    tenureEnd: string,
+    tenureEnd: string | undefined
   ): {
     status: "Active" | "Expiring Soon" | "Expired";
     daysRemaining: number;
   } => {
+    if (!tenureEnd) return { status: "Expired", daysRemaining: -1 };
     const today = new Date();
     const endDate = new Date(tenureEnd);
     const diffTime = endDate.getTime() - today.getTime();
@@ -201,7 +262,7 @@ export default function ProjectDetailPage() {
   };
 
   const handleDeleteProject = () => {
-    deleteProject(projectId);
+    deleteProject();
     router.push("/dashboard/committees");
   };
 
@@ -460,7 +521,7 @@ export default function ProjectDetailPage() {
                               {leader.memberName}
                             </p>
                             <p className={styles.leadershipMemberUnit}>
-                              {leader.memberUnit}
+                              {leader.memberUnit || "—"}
                             </p>
                           </div>
                         </div>
@@ -922,7 +983,7 @@ export default function ProjectDetailPage() {
           ...leadership
             .filter((l) => l.isAssigned)
             .map((l) => ({
-              id: l.id,
+              id: l.roleId,
               name: l.memberName!,
               role: l.roleName,
             })),

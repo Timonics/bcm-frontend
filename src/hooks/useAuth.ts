@@ -4,129 +4,108 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AuthService } from "@/services/auth.service";
-import { useAuthStore } from "@/stores/auth.store";
-import type { LoginCredentials, OtpVerificationCredentials } from "@/types/auth.types";
+import type {
+  LoginCredentials,
+  VerifyOtpPayload,
+  User,
+} from "@/types/auth.types";
+import { useState } from "react";
 
-export const authKeys = {
-  all: ["auth"] as const,
-  user: () => ["auth", "user"] as const,
+// Synchronously read from localStorage on initial render
+const getStoredUser = (): User | null => {
+  if (typeof window === "undefined") return null;
+  const stored = localStorage.getItem("auth_user");
+  if (!stored) return null;
+  try {
+    return JSON.parse(stored);
+  } catch {
+    return null;
+  }
 };
 
 export function useAuth() {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const setAccessToken = useAuthStore((state) => state.setAccessToken);
-  const clearAccessToken = useAuthStore((state) => state.clearAccessToken);
 
-  // LOGIN - Step 1: Send email, password, role
+  // No useEffect – sync initialisation prevents redirect race
+  const [user, setUser] = useState<User | null>(getStoredUser);
+  const [isLoadingUser] = useState(false);
+
+  const isAuthenticated = !!user;
+
+  // Login mutation
   const {
     mutate: login,
-    mutateAsync: loginAsync,
     isPending: isLoggingIn,
     error: loginError,
-    isSuccess: isLoginSuccess,
   } = useMutation({
-    mutationFn: async (credentials: LoginCredentials) => {
-      const response = await AuthService.adminLogin(credentials);
-      if (!response.success) {
-        throw new Error(response.message);
-      }
-      return response;
+    mutationFn: (credentials: LoginCredentials) =>
+      AuthService.adminLogin(credentials),
+    onSuccess: (_, variables) => {
+      toast.success("Verification code sent");
+      sessionStorage.setItem("otpEmail", variables.email);
+      sessionStorage.setItem("otpRole", variables.role);
+      router.push("/verify-otp");
     },
-    onSuccess: (response, credentials) => {
-      // Store email and role for OTP verification
-      localStorage.setItem("pendingEmail", credentials.email);
-      localStorage.setItem("pendingRole", credentials.role);
-      
-      toast.success("OTP code sent to your email. Please check your inbox.");
-      router.push("/verify");
-    },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
-      toast.error(error?.message || "Login failed. Please check your credentials.");
-    },
+    onError: (error: any) => toast.error(error?.message || "Login failed"),
   });
 
-  // VERIFY OTP - Step 2: Send email, otp, role to get auth tokens
+  // Verify OTP mutation
   const {
     mutate: verifyOtp,
-    mutateAsync: verifyOtpAsync,
     isPending: isVerifyingOtp,
     error: verifyOtpError,
-    isSuccess: isVerifyOtpSuccess,
   } = useMutation({
-    mutationFn: async (credentials: OtpVerificationCredentials) => {
-      const response = await AuthService.verifyOtp({
-        email: credentials.email,
-        otpCode: credentials.otpCode,
-        role: "Super Admin",
-      });
-      if (!response.success) {
-        throw new Error(response.message);
-      }
-      return response;
-    },
+    mutationFn: (payload: VerifyOtpPayload) => AuthService.verifyOtp(payload),
     onSuccess: (response) => {
-      const { user, accessToken } = response.data || {};
-
-      // Store auth token in Zustand and cookie before redirecting to protected routes.
-      if (accessToken) {
-        setAccessToken(accessToken);
+      const userData = response.data;
+      if (userData) {
+        setUser(userData);
+        localStorage.setItem("auth_user", JSON.stringify(userData));
+        const adminName = userData.fullName || userData.firstName || "Admin";
+        localStorage.setItem("adminName", adminName);
+        queryClient.setQueryData(["auth", "user"], userData);
       }
-      
-      // Clear pending auth data
-      localStorage.removeItem("pendingEmail");
-      localStorage.removeItem("pendingRole");
-      
-      queryClient.setQueryData(authKeys.user(), user);
-      toast.success(`Welcome back, ${user?.fullName || "Admin"}!`);
+      toast.success("Logged in");
+      sessionStorage.removeItem("otpEmail");
+      sessionStorage.removeItem("otpRole");
 
-      // Redirect to dashboard
-      router.push("/dashboard");
+      // ✅ Wait for the cookie to be ready (150ms is usually enough)
+      setTimeout(() => router.push("/welcome?fresh_login=1"), 100);
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
-      toast.error(error?.message || "OTP verification failed. Please try again.");
-    },
+    onError: (error: any) => toast.error(error?.message || "Invalid OTP"),
   });
 
-  // LOGOUT
+  // Logout
   const {
     mutate: logout,
-    mutateAsync: logoutAsync,
     isPending: isLoggingOut,
     error: logoutError,
-    isSuccess: isLogoutSuccess,
   } = useMutation({
-    mutationFn: async () => true,
+    mutationFn: () => AuthService.logout(),
     onSuccess: () => {
-      clearAccessToken();
-      localStorage.removeItem("pendingEmail");
-      localStorage.removeItem("pendingRole");
+      setUser(null);
+      localStorage.removeItem("auth_user");
+      localStorage.removeItem("adminName");
       queryClient.clear();
-      toast.success("Logged out successfully");
+      toast.success("Logged out");
       router.push("/login");
     },
-    onError: () => {
-      toast.error("Logout failed. Please try again.");
-    },
+    onError: () => toast.error("Logout failed"),
   });
 
   return {
+    user,
+    isAuthenticated,
+    isLoadingUser,
     login,
-    loginAsync,
     isLoggingIn,
     loginError,
-    isLoginSuccess,
     verifyOtp,
-    verifyOtpAsync,
     isVerifyingOtp,
     verifyOtpError,
-    isVerifyOtpSuccess,
     logout,
-    logoutAsync,
     isLoggingOut,
     logoutError,
-    isLogoutSuccess,
   };
 }

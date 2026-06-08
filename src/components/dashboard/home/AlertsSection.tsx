@@ -1,121 +1,46 @@
 "use client";
 
-/**
- * AlertsSection.tsx
- *
- * Shows recent system alerts and notifications.
- * Each alert has a priority badge and an action button.
- * "View All" link in the section header.
- *
- * TODO: Replace ALERTS mock data with real API call.
- * Suggested endpoint: GET /api/dashboard/alerts
- */
-
+import { useRecentActivity } from "@/hooks/useDashboard";
 import { useRouter } from "next/navigation";
-import { Bell, Clock, AlertCircle, UserPlus, GraduationCap } from "lucide-react";
+import {
+  Bell,
+  Clock,
+  AlertCircle,
+  UserPlus,
+  GraduationCap,
+} from "lucide-react";
 import styles from "@/styles/dashboardHome.module.css";
 
-/**
- * Alert interface
- * Shape of a single alert item.
- */
-interface Alert {
-  id: number;
-  title: string;
-  description: string;
-  /** Relative time string e.g. "2 hours ago" */
-  timeAgo: string;
-  /** Full date string e.g. "Jan 31, 2026, 10:15 AM" */
-  timeDate: string;
-  priority: "high" | "medium" | "success";
-  icon: React.ElementType;
-  iconBg: string;
-  iconColor: string;
-  /** Label on the action button */
-  actionLabel: string;
-}
-
-/**
- * ALERTS
- * Mock alert data for the dashboard.
- * TODO: Replace with GET /api/dashboard/alerts response.
- */
-const ALERTS: Alert[] = [
-  {
-    id: 1,
-    title: "Leadership Term Expiring Soon",
-    description:
-      "Michael Chen's tenure as Choir Band Leader expires in 7 days. Please review and assign a successor.",
-    timeAgo: "2 hours ago",
-    timeDate: "Jan 31, 2026, 10:15 AM",
-    priority: "high",
-    icon: AlertCircle,
-    iconBg: "#fef2f2",
-    iconColor: "#dc2626",
-    actionLabel: "Review",
-  },
-  {
-    id: 2,
-    title: "New Member Pending Verification",
-    description:
-      "Sarah Johnson has been added to the Youth Band. Profile verification is pending.",
-    timeAgo: "5 hours ago",
-    timeDate: "Jan 31, 2026, 7:20 AM",
-    priority: "medium",
-    icon: UserPlus,
-    iconBg: "#fff7ed",
-    iconColor: "#ea580c",
-    actionLabel: "View Profile",
-  },
-  {
-    id: 3,
-    title: "Baptismal Class Completed",
-    description:
-      "12 members have successfully completed the Baptismal Class. Certificates are ready for distribution.",
-    timeAgo: "1 day ago",
-    timeDate: "Jan 30, 2026, 2:00 PM",
-    priority: "success",
-    icon: GraduationCap,
-    iconBg: "#f0fdf4",
-    iconColor: "#16a34a",
-    actionLabel: "View Details",
-  },
-];
-
-/**
- * PRIORITY_STYLES
- * Maps priority level to badge background and text color.
- */
-const PRIORITY_STYLES = {
-  high: { bg: "#fef2f2", color: "#dc2626", label: "High Priority" },
-  medium: { bg: "#fff7ed", color: "#ea580c", label: "Medium" },
-  success: { bg: "#f0fdf4", color: "#16a34a", label: "Success" },
+const getPriorityFromType = (type: string): "high" | "medium" | "success" => {
+  if (type === "leadership_expiring" || type === "urgent") return "high";
+  if (type === "member_pending") return "medium";
+  return "success";
 };
 
-/**
- * ALERT_CARD_BG
- * Background tint per priority for the card itself.
- */
-const ALERT_CARD_BG = {
-  high: "#fffafa",
-  medium: "#fffdf7",
-  success: "#fafffe",
+const getIconFromType = (type: string) => {
+  if (type.includes("leadership")) return AlertCircle;
+  if (type.includes("member")) return UserPlus;
+  if (type.includes("class")) return GraduationCap;
+  return AlertCircle;
 };
 
 export default function AlertsSection() {
   const router = useRouter();
+  const { data: activities, isLoading, error } = useRecentActivity();
+
+  // Take the first 3 or 4 activities as "alerts" – you can filter by type if needed
+  const alerts = activities?.slice(0, 3) || [];
+
+  if (isLoading) {
+    return <div className={styles.sectionCard}>Loading alerts...</div>;
+  }
+
+  if (error) {
+    return <div className={styles.sectionCard}>Failed to load alerts</div>;
+  }
 
   return (
-    /**
-     * ALERTS CARD
-     * White card wrapping the alerts section.
-     */
     <div className={styles.sectionCard}>
-
-      {/**
-       * SECTION HEADER
-       * Title + subtitle on left, "View All" on right.
-       */}
       <div className={styles.sectionHeader}>
         <div>
           <h3 className={styles.sectionTitle}>
@@ -123,8 +48,11 @@ export default function AlertsSection() {
               width={18}
               height={18}
               color="#009AF4"
-              aria-hidden="true"
-              style={{ display: "inline", marginRight: 8, verticalAlign: "middle" }}
+              style={{
+                display: "inline",
+                marginRight: 8,
+                verticalAlign: "middle",
+              }}
             />
             Alerts & Notifications
           </h3>
@@ -135,62 +63,48 @@ export default function AlertsSection() {
         <button
           className={styles.viewAllBtn}
           onClick={() => router.push("/dashboard/reports")}
-          aria-label="View all alerts"
         >
           View All
         </button>
       </div>
-
-      {/** Divider */}
       <div className={styles.welcomeDivider} />
-
-      {/**
-       * ALERTS LIST
-       * Stacked list of alert cards.
-       */}
       <div className={styles.alertsList}>
-        {ALERTS.map((alert) => {
-          const Icon = alert.icon;
-          const priorityStyle = PRIORITY_STYLES[alert.priority];
-          const cardBg = ALERT_CARD_BG[alert.priority];
+        {alerts.map((activity) => {
+          const priority = getPriorityFromType(activity.type);
+          const priorityStyle = {
+            high: { bg: "#fef2f2", color: "#dc2626", label: "High Priority" },
+            medium: { bg: "#fff7ed", color: "#ea580c", label: "Medium" },
+            success: { bg: "#f0fdf4", color: "#16a34a", label: "Success" },
+          }[priority];
+          const cardBg = {
+            high: "#fffafa",
+            medium: "#fffdf7",
+            success: "#fafffe",
+          }[priority];
+          const Icon = getIconFromType(activity.type);
+          const iconBg = {
+            high: "#fef2f2",
+            medium: "#fff7ed",
+            success: "#f0fdf4",
+          }[priority];
+          const iconColor = priorityStyle.color;
+          const timeAgo = new Date(activity.createdAt).toLocaleString();
 
           return (
-            /**
-             * ALERT CARD
-             * Tinted background matching priority level.
-             */
             <div
-              key={alert.id}
+              key={activity.title}
               className={styles.alertCard}
               style={{ background: cardBg }}
             >
-
-              {/**
-               * ALERT TOP ROW
-               * Icon + title + priority badge
-               */}
               <div className={styles.alertTopRow}>
-
-                {/** Colored icon box */}
                 <div
                   className={styles.alertIconBox}
-                  style={{ background: alert.iconBg }}
+                  style={{ background: iconBg }}
                 >
-                  <Icon
-                    width={16}
-                    height={16}
-                    color={alert.iconColor}
-                    aria-hidden="true"
-                  />
+                  <Icon width={16} height={16} color={iconColor} />
                 </div>
-
-                {/** Title + badge row */}
                 <div className={styles.alertTitleRow}>
-                  <p className={styles.alertTitle}>{alert.title}</p>
-                  {/**
-                   * PRIORITY BADGE
-                   * Color varies by priority level.
-                   */}
+                  <p className={styles.alertTitle}>{activity.title}</p>
                   <span
                     className={styles.priorityBadge}
                     style={{
@@ -202,38 +116,18 @@ export default function AlertsSection() {
                     {priorityStyle.label}
                   </span>
                 </div>
-
               </div>
-
-              {/** Alert description text */}
-              <p className={styles.alertDesc}>{alert.description}</p>
-
-              {/**
-               * ALERT FOOTER
-               * Timestamp on left, action button on right.
-               */}
+              <p className={styles.alertDesc}>{activity.description}</p>
               <div className={styles.alertFooter}>
                 <p className={styles.alertTime}>
-                  <Clock
-                    width={12}
-                    height={12}
-                    aria-hidden="true"
-                  />
-                  {alert.timeAgo} • {alert.timeDate}
+                  <Clock width={12} height={12} /> {timeAgo}
                 </p>
-                <button
-                  className={styles.alertActionBtn}
-                  aria-label={`${alert.actionLabel} for ${alert.title}`}
-                >
-                  {alert.actionLabel}
-                </button>
+                <button className={styles.alertActionBtn}>View</button>
               </div>
-
             </div>
           );
         })}
       </div>
-
     </div>
   );
 }

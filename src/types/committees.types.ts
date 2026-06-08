@@ -5,6 +5,7 @@
  * Includes project/committee types, statuses, and filters.
  */
 
+
 export type ProjectType =
   | "Evangelism"
   | "Worship"
@@ -22,7 +23,11 @@ export type ProjectStatus = "Active" | "Completed" | "Planned";
 
 export type LeadershipRole = "Chairperson" | "Secretary" | "Coordinator";
 export type LeadershipStatus = "Active" | "Expiring Soon" | "Expired";
-export type CommitteeMemberStatus = "Active" | "Inactive" | "Expiring Soon" | "Expired";
+export type CommitteeMemberStatus =
+  | "Active"
+  | "Inactive"
+  | "Expiring Soon"
+  | "Expired";
 export type HistoryActionType =
   | "member_added"
   | "member_removed"
@@ -119,14 +124,7 @@ export interface ArchivedProject extends Project {
   achievements?: string;
 }
 
-export interface LeadershipAssignment {
-  projectId: string;
-  roleId: string;
-  memberId: string;
-  roleName: LeadershipRole;
-  tenureStart: string;
-  tenureEnd: string;
-}
+export type { LeadershipAssignment } from "./leadership.types";
 
 export interface MemberAssignment {
   projectId: string;
@@ -136,3 +134,4 @@ export interface MemberAssignment {
   startDate: string;
   endDate: string;
 }
+  

@@ -9,7 +9,7 @@ export interface BackendCallOptions {
   headers?: Record<string, string>;
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL = "/backend";
 if (!BASE_URL) {
   throw new Error(
     "❌ NEXT_PUBLIC_API_URL is not defined in environment variables",
@@ -30,6 +30,7 @@ export async function callBackend(options: BackendCallOptions) {
       ...headers,
     },
     timeout: 15000,
+    withCredentials: true,
   };
   console.log("🚀 [API REQUEST]", method, url, { data, params });
   try {
@@ -41,9 +42,25 @@ export async function callBackend(options: BackendCallOptions) {
       response.status,
       response.data,
     );
+    const responseData = response.data.data ?? response.data;
+
+    // If this is a paginated response (has data array AND total), return the whole response
+    if (
+      response.data.data &&
+      Array.isArray(response.data.data) &&
+      typeof response.data.total === "number"
+    ) {
+      return {
+        success: true,
+        data: response.data, // full paginated object
+        status: response.status,
+      };
+    }
+
+    // Otherwise, return the unwrapped data
     return {
       success: true,
-      data: response.data.data ?? response.data,
+      data: responseData,
       status: response.status,
     };
   } catch (error: any) {
