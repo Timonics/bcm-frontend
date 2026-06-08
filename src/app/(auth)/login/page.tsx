@@ -121,8 +121,8 @@ export default function LoginPage() {
   /** Router instance for programmatic navigation */
   const router = useRouter();
 
-  /** useAuth hook — login mutation and loading state */
-  const { login, isLoggingIn } = useAuth();
+  /** useAuth hook — login and verify mutations */
+  const { login, verifyOtp, isLoggingIn } = useAuth();
 
   /** Email input state */
   const [email, setEmail] = useState("");
@@ -130,7 +130,7 @@ export default function LoginPage() {
   /** Password input state */
   const [password, setPassword] = useState("");
 
-  /** Role select state — UI only, not sent to backend */
+  /** Role select state — sent to backend */
   const [role, setRole] = useState("");
 
   /** Toggles password field between text and password type */
@@ -142,10 +142,9 @@ export default function LoginPage() {
   /**
    * handleSubmit
    * Runs client-side validation before calling login.
-   * Role is UI-only — backend determines role from token.
-   * Only email and password are sent to the backend.
+   * Sends email, password, and role to backend.
    */
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -169,12 +168,11 @@ export default function LoginPage() {
     }
 
     /**
-     * Call login mutation.
-     * On success: useAuth redirects to /dashboard/welcome
-     * and stores adminName in localStorage for greeting.
+     * Call login mutation with email, password, and role.
+     * On success: useAuth sends OTP to email and redirects to /verify
      * On error: useAuth shows a sonner toast automatically.
      */
-    login({ email, password });
+    login({ email, password, role });
   };
 
   return (
@@ -378,8 +376,7 @@ export default function LoginPage() {
 
             {/**
              * ROLE SELECT FIELD
-             * UI-only — not sent to backend.
-             * Backend derives role from the auth token.
+             * Sent to backend in both login and OTP verification steps.
              * Uses shadcn Select with Radix under the hood.
              * User icon positioned absolutely on the left.
              */}
@@ -404,7 +401,7 @@ export default function LoginPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {/* Super Admin — red dot indicator */}
-                    <SelectItem value="super-admin">
+                    <SelectItem value="Super Admin">
                       <div style={{
                         display: "flex",
                         alignItems: "center",
@@ -415,7 +412,7 @@ export default function LoginPage() {
                       </div>
                     </SelectItem>
                     {/* Admin — orange dot indicator */}
-                    <SelectItem value="admin">
+                    <SelectItem value="Admin">
                       <div style={{
                         display: "flex",
                         alignItems: "center",
@@ -426,7 +423,7 @@ export default function LoginPage() {
                       </div>
                     </SelectItem>
                     {/* Leadership — blue dot indicator */}
-                    <SelectItem value="leadership">
+                    <SelectItem value="Leadership">
                       <div style={{
                         display: "flex",
                         alignItems: "center",
@@ -437,7 +434,7 @@ export default function LoginPage() {
                       </div>
                     </SelectItem>
                     {/* Viewer — green dot indicator */}
-                    <SelectItem value="viewer">
+                    <SelectItem value="Viewer">
                       <div style={{
                         display: "flex",
                         alignItems: "center",

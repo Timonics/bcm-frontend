@@ -14,6 +14,7 @@
 
 import { Users, Music, Crown, UserCheck } from "lucide-react";
 import styles from "@/styles/dashboardHome.module.css";
+import { useDashboardOverview } from "@/hooks/useDashboard";
 
 /**
  * StatItem interface
@@ -38,62 +39,76 @@ interface StatItem {
   trendColor: string;
 }
 
-/**
- * STATS
- * Mock data for the 4 stat cards.
- * TODO: Replace with data from GET /api/dashboard/stats
- */
-const STATS: StatItem[] = [
-  {
-    label: "Total Members",
-    value: "1,284",
-    trend: "+12%",
-    icon: Users,
-    iconBg: "#EEF4FF",
-    iconColor: "#2563eb",
-    trendBg: "#EEF4FF",
-    trendColor: "#2563eb",
-  },
-  {
-    label: "Active Bands",
-    value: "24",
-    trend: "+3",
-    icon: Music,
-    iconBg: "#f5f3ff",
-    iconColor: "#7c3aed",
-    trendBg: "#f5f3ff",
-    trendColor: "#7c3aed",
-  },
-  {
-    label: "Leadership Roles",
-    value: "156",
-    trend: "+8",
-    icon: Crown,
-    iconBg: "#fff7ed",
-    iconColor: "#ea580c",
-    trendBg: "#fff7ed",
-    trendColor: "#ea580c",
-  },
-  {
-    label: "Avg. Attendance",
-    value: "94%",
-    trend: "+2%",
-    icon: UserCheck,
-    iconBg: "#f0fdf4",
-    iconColor: "#16a34a",
-    trendBg: "#f0fdf4",
-    trendColor: "#16a34a",
-  },
-];
-
 export default function StatsCards() {
+  const { data, isLoading, error } = useDashboardOverview();
+
+  // Fallback values while loading or error
+  const stats = {
+    totalMembers: data?.totalMembers ?? 0,
+    activeBands: data?.activeBands ?? 0,
+    leadershipRoles: data?.leadershipRoles ?? 0,
+    averageAttendance: data?.averageAttendance ?? 0,
+  };
+
+  const STATS_CONFIG: StatItem[] = [
+    {
+      label: "Total Members",
+      value: stats.totalMembers.toLocaleString(),
+      trend: "+12%",
+      icon: Users,
+      iconBg: "#EEF4FF",
+      iconColor: "#2563eb",
+      trendBg: "#EEF4FF",
+      trendColor: "#2563eb",
+    },
+    {
+      label: "Active Bands",
+      value: stats.activeBands.toLocaleString(),
+      trend: "+3",
+      icon: Music,
+      iconBg: "#f5f3ff",
+      iconColor: "#7c3aed",
+      trendBg: "#f5f3ff",
+      trendColor: "#7c3aed",
+    },
+    {
+      label: "Leadership Roles",
+      value: stats.leadershipRoles.toLocaleString(),
+      trend: "+8",
+      icon: Crown,
+      iconBg: "#fff7ed",
+      iconColor: "#ea580c",
+      trendBg: "#fff7ed",
+      trendColor: "#ea580c",
+    },
+    {
+      label: "Avg. Attendance",
+      value: `${stats.averageAttendance}%`,
+      trend: "+2%",
+      icon: UserCheck,
+      iconBg: "#f0fdf4",
+      iconColor: "#16a34a",
+      trendBg: "#f0fdf4",
+      trendColor: "#16a34a",
+    },
+  ];
+
+  if (isLoading) {
+    // You can show skeleton cards here if desired
+    return <div className={styles.statsGrid}>Loading stats...</div>;
+  }
+
+  if (error) {
+    return <div className={styles.statsGrid}>Failed to load stats</div>;
+  }
+
   return (
     /**
      * STATS GRID
      * 2 columns on mobile, 4 columns on desktop.
      */
     <div className={styles.statsGrid}>
-      {STATS.map((stat) => {
+      {STATS_CONFIG.map((stat) => {
         const Icon = stat.icon;
         return (
           /**
@@ -102,7 +117,6 @@ export default function StatsCards() {
            * Each card is independent — easy to make clickable later.
            */
           <div key={stat.label} className={styles.statCard}>
-
             {/**
              * CARD TOP ROW
              * Icon box on left, trend badge on right.
@@ -145,7 +159,6 @@ export default function StatsCards() {
 
             {/** Stat value — large bold number */}
             <p className={styles.statValue}>{stat.value}</p>
-
           </div>
         );
       })}

@@ -926,6 +926,15 @@
   gap: 6px;
 }
 
+.missingTabsNote {
+  margin-top: 2rem;
+  text-align: center;
+  color: #8F9BB3;
+  font-size: 0.875rem;
+  border-top: 1px solid #EDF1F7;
+  padding-top: 2rem;
+}
+
 /* =============================================
    RESPONSIVE
    ============================================= */

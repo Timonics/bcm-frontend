@@ -9,14 +9,23 @@
  * Hidden below 640px — MembersMobileCard renders instead.
  */
 
-import { Eye, Pencil, Trash2, Clock, AlertTriangle, AlertCircle } from "lucide-react";
+import {
+  Eye,
+  Pencil,
+  Trash2,
+  Clock,
+  AlertTriangle,
+  AlertCircle,
+} from "lucide-react";
 import type { Member, MemberStatus, FlagType } from "@/types/members.types";
 import MembersSkeleton from "./MembersSkeleton";
 import styles from "@/styles/members.module.css";
+import Link from "next/link";
 
 interface MembersTableProps {
   members: Member[];
   isLoading: boolean;
+  isError: boolean;
 }
 
 /**
@@ -25,11 +34,11 @@ interface MembersTableProps {
  */
 function getStatusClass(status: MemberStatus): string {
   const map: Record<MemberStatus, string> = {
-    "Active": styles.statusActive,
-    "Baptism": styles.statusBaptism,
-    "ETS": styles.statusETS,
+    Active: styles.statusActive,
+    Baptism: styles.statusBaptism,
+    ETS: styles.statusETS,
     "Pre Youth": styles.statusPreYouth,
-    "Suspended": styles.statusSuspended,
+    Suspended: styles.statusSuspended,
     "Overgrown Band": styles.statusOvergrown,
   };
   return map[status] ?? "";
@@ -74,11 +83,21 @@ function FlagIcon({ flag }: { flag: FlagType }) {
   return null;
 }
 
-export default function MembersTable({ members, isLoading }: MembersTableProps) {
+export default function MembersTable({
+  members,
+  isLoading,
+  isError,
+}: MembersTableProps) {
+  if (isError)
+    return (
+      <div className="h-70 flex items-center justify-center text-4xl font-bold">
+        No Members Found
+      </div>
+    );
+
   return (
     <div className={styles.tableWrapper}>
       <table className={styles.table}>
-
         {/**
          * TABLE HEADER
          * Always visible — even during skeleton loading.
@@ -110,7 +129,6 @@ export default function MembersTable({ members, isLoading }: MembersTableProps) 
              */
             members.map((member) => (
               <tr key={member.id} className={styles.tr}>
-
                 {/** NAME CELL — avatar + name + ID */}
                 <td className={styles.td}>
                   <div className={styles.memberNameCell}>
@@ -123,7 +141,7 @@ export default function MembersTable({ members, isLoading }: MembersTableProps) 
                     </div>
                     <div>
                       <p className={styles.memberName}>{member.name}</p>
-                      <p className={styles.memberId}>{member.id}</p>
+                      <p className={styles.memberId}>{member.memberCode}</p>
                     </div>
                   </div>
                 </td>
@@ -176,19 +194,22 @@ export default function MembersTable({ members, isLoading }: MembersTableProps) 
                  */}
                 <td className={styles.td}>
                   <div className={styles.actionButtons}>
-                    <button
+                    <Link
+                      href={`/dashboard/members/${member.id}`}
                       className={styles.actionBtn}
                       aria-label={`View ${member.name}`}
                     >
                       <Eye width={16} height={16} />
-                    </button>
-                    <button
+                    </Link>
+                    <Link
+                      href={`/dashboard/members/${member.id}/edit`}
                       className={styles.actionBtn}
                       aria-label={`Edit ${member.name}`}
                     >
                       <Pencil width={16} height={16} />
-                    </button>
+                    </Link>
                     <button
+                      onClick={() => {}}
                       className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
                       aria-label={`Delete ${member.name}`}
                     >
@@ -196,12 +217,10 @@ export default function MembersTable({ members, isLoading }: MembersTableProps) 
                     </button>
                   </div>
                 </td>
-
               </tr>
             ))
           )}
         </tbody>
-
       </table>
     </div>
   );

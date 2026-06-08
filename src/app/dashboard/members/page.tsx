@@ -26,22 +26,20 @@ import { useMembers } from "@/hooks/useMembers";
 import styles from "@/styles/members.module.css";
 
 export default function MembersPage() {
-  /**
-   * useMembers hook
-   * Provides all data, filter state, and pagination.
-   * Loading state triggers skeleton rows.
-   */
   const {
     members,
-    filters,
-    pagination,
-    isLoading,
     stats,
-    setFilters,
     clearFilters,
-    setPage,
     activeFilterCount,
+    isLoading,
+    isError,
+    filters,
+    setFilters,
+    pagination,
+    setPage,
   } = useMembers();
+
+  console.log("MembersPage render", { members, stats, filters, pagination });
 
   return (
     <div className={styles.pageWrapper}>
@@ -84,7 +82,11 @@ export default function MembersPage() {
          * Shows skeleton during loading.
          * Hidden below 640px via CSS.
          */}
-        <MembersTable members={members} isLoading={isLoading} />
+        <MembersTable
+          members={members}
+          isLoading={isLoading}
+          isError={isError}
+        />
 
         {isLoading ? (
           /**

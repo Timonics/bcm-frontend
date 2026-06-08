@@ -80,6 +80,8 @@ export type FlagType =
 export interface Member {
   /** Unique member ID e.g. "BCM1001" */
   id: string;
+  /** Member code from API, can be same as ID or different */
+  memberCode: string;
   /** Full name of the member */
   name: string;
   /** Member's gender */

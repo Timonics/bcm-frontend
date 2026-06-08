@@ -5,8 +5,8 @@
  *
  * Shown after login when 2FA is required.
  * User enters the 6-digit code sent to their email.
- * Email is read from localStorage (set during login flow).
- * Verify function is a stub — backend team wires this up.
+ * Email and role are read from sessionStorage (set during login flow).
+ * Uses useAuth's verifyOtp mutation to complete authentication.
  */
 
 import { useState, useEffect } from "react";
@@ -14,6 +14,7 @@ import { motion, Transition } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle, Loader } from "lucide-react";
 import { churchInfo } from "@/data/church-info";
+import { useAuth } from "@/hooks/useAuth";
 import styles from "@/styles/verify.module.css";
 
 /** Card enters from y:50 scale:0.95 opacity:0 */
@@ -93,24 +94,29 @@ export default function VerifyPage() {
   /** Router for navigation */
   const router = useRouter();
 
+  /** useAuth hook — verifyOtp mutation and loading state */
+  const { verifyOtp, isVerifyingOtp } = useAuth();
+
   /** 6-digit verification code input state */
   const [code, setCode] = useState("");
 
-  /** Loading state for the verify action */
-  const [isVerifying, setIsVerifying] = useState(false);
+  /**
+   * Email and role read from sessionStorage (set during login flow).
+   * We use sessionStorage because it's cleared when the browser tab is closed,
+   * and it's only needed for this step.
+   */
+  const email = typeof window !== "undefined" ? sessionStorage.getItem("otpEmail") || "" : "";
+  const role = typeof window !== "undefined" ? sessionStorage.getItem("otpRole") || "" : "";
 
   /**
- * Email address shown in the success banner.
- * Read directly from localStorage on render —
- * no useEffect needed since this is client-only.
- * Falls back to empty string if not found.
- */
-const email =
-  typeof window !== "undefined"
-    ? localStorage.getItem("verifyEmail") || ""
-    : "";
-
-  
+   * Redirect to login if email or role is missing (user might have bypassed flow).
+   * This useEffect runs once on mount.
+   */
+  useEffect(() => {
+    if (!email || !role) {
+      router.push("/login");
+    }
+  }, [email, role, router]);
 
   /**
    * handleCodeChange
@@ -124,25 +130,15 @@ const email =
 
   /**
    * handleVerify
-   * TODO: Wire up to backend verification endpoint.
-   * Backend team owns the actual OTP verification logic.
-   * This is a UI stub that simulates the loading state.
+   * Calls the verifyOtp mutation from useAuth with the correct payload.
+   * On success: useAuth handles redirect to /dashboard and clears sessionStorage.
+   * On error: useAuth shows a sonner toast automatically.
    */
-  const handleVerify = async (e: React.FormEvent) => {
+  const handleVerify = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (code.length !== 6) return;
-    setIsVerifying(true);
-
-    /**
-     * TODO: Replace this with actual API call.
-     * Example: await AuthService.verifyOtp({ email, code })
-     * On success: router.push("/dashboard/welcome")
-     * On failure: show error message
-     */
-    setTimeout(() => {
-      setIsVerifying(false);
-      router.push("/dashboard/welcome");
-    }, 1500);
+    // Pass the required payload: email, otpCode, role
+    verifyOtp({ email, otpCode: code, role });
   };
 
   return (
@@ -158,7 +154,7 @@ const email =
 
         {/**
          * BACK BUTTON ROW
-         * Routes back to /auth/login
+         * Routes back to /login
          */}
         <motion.div
           initial={backAnim.initial}
@@ -167,7 +163,7 @@ const email =
           className={styles.backRow}
         >
           <button
-            onClick={() => router.push("/auth/login")}
+            onClick={() => router.push("/login")}
             className={styles.backBtn}
             aria-label="Back to login page"
           >
@@ -259,7 +255,7 @@ const email =
                 placeholder="000000"
                 className={styles.codeInput}
                 maxLength={6}
-                disabled={isVerifying}
+                disabled={isVerifyingOtp}
                 autoComplete="one-time-code"
                 autoFocus
               />
@@ -268,10 +264,10 @@ const email =
             {/** SUBMIT BUTTON */}
             <button
               type="submit"
-              disabled={isVerifying || code.length !== 6}
+              disabled={isVerifyingOtp || code.length !== 6}
               className={styles.submitBtn}
             >
-              {isVerifying ? (
+              {isVerifyingOtp ? (
                 <>
                   <Loader className={styles.spinnerIcon} aria-hidden="true" />
                   Verifying...
@@ -287,7 +283,7 @@ const email =
             {/** BACK TO LOGIN LINK */}
             <button
               type="button"
-              onClick={() => router.push("/auth/login")}
+              onClick={() => router.push("/login")}
               className={styles.backToLoginBtn}
             >
               <ArrowLeft width={16} height={16} aria-hidden="true" />

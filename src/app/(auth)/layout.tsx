@@ -6,6 +6,13 @@
  * No sidebar, no header — clean centered auth flow.
  */
 
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Admin Login - BCM",
+  description: "Sign in to your administrator account",
+};
+
 export default function AuthLayout({
   children,
 }: {

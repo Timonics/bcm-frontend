@@ -1,0 +1,951 @@
+
+/* =============================================
+   REPORTS PAGE
+   Styles for reporting dashboard components
+   ============================================= */
+
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Page Header */
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .pageHeader {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.headerLeft {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.headerIconBox {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #eef4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  font-size: 28px;
+  font-weight: 700;
+  color: #222b45;
+  margin: 0;
+}
+
+.headerSubtitle {
+  font-size: 14px;
+  color: #8f9bb3;
+  margin: 4px 0 0 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Buttons */
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #009af4;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.primaryBtn:hover {
+  background: #0086d6;
+}
+
+.outlineBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #222b45;
+  border: 1.5px solid #edf1f7;
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.outlineBtn:hover {
+  border-color: #009af4;
+  color: #009af4;
+}
+
+/* Stats Grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.statCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #edf1f7;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.statCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.statInfo {
+  flex: 1;
+}
+
+.statLabel {
+  font-size: 13px;
+  color: #8f9bb3;
+  margin: 0 0 4px 0;
+}
+
+.statValue {
+  font-size: 28px;
+  font-weight: 800;
+  color: #222b45;
+  margin: 0;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
+.statSubtext {
+  font-size: 11px;
+  color: #8f9bb3;
+  margin: 6px 0 0 0;
+}
+
+.statIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Quick Stats Card */
+.quickStatsCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #edf1f7;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.quickStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.quickStatItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quickStatIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quickStatLabel {
+  font-size: 11px;
+  color: #8f9bb3;
+  margin: 0;
+}
+
+.quickStatValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222b45;
+  margin: 2px 0 0 0;
+}
+
+/* Section Header */
+.sectionHeader {
+  margin-bottom: 16px;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #222b45;
+  margin: 0;
+}
+
+.sectionSubtitle {
+  font-size: 13px;
+  color: #8f9bb3;
+  margin: 4px 0 0 0;
+}
+
+/* Categories Grid */
+.categoriesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.categoryCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #edf1f7;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.categoryCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.categoryHeader {
+  padding: 20px 20px 0 20px;
+}
+
+.categoryHeaderTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.categoryIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.categoryBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.categoryTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222b45;
+  margin: 0 0 8px 0;
+}
+
+.categoryDescription {
+  font-size: 13px;
+  color: #8f9bb3;
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+  min-height: 60px;
+}
+
+.categoryFooter {
+  padding: 16px 20px 20px 20px;
+  border-top: 1px solid #edf1f7;
+}
+
+.categoryBtn {
+  width: 100%;
+}
+
+/* Quick Reports Grid */
+.quickReportsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.quickReportCard {
+  padding: 16px;
+  border: 1px solid #edf1f7;
+  border-radius: 12px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.quickReportCard:hover {
+  background: #f7f9fc;
+  border-color: #009af4;
+}
+
+.quickReportHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.quickReportIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quickReportBadge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.quickReportTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222b45;
+  margin: 0 0 4px 0;
+}
+
+.quickReportDescription {
+  font-size: 11px;
+  color: #8f9bb3;
+  margin: 0 0 12px 0;
+}
+
+.quickReportActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.viewBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #222b45;
+  border: 1px solid #edf1f7;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.viewBtn:hover {
+  border-color: #009af4;
+  color: #009af4;
+}
+
+.downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #222b45;
+  border: 1px solid #edf1f7;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.downloadBtn:hover {
+  border-color: #009af4;
+  color: #009af4;
+}
+
+/* Report Types Grid */
+.reportTypesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.reportTypeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #edf1f7;
+  border-radius: 12px;
+  transition: background 0.15s ease;
+}
+
+.reportTypeCard:hover {
+  background: #f7f9fc;
+}
+
+.reportTypeIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reportTypeContent {
+  flex: 1;
+}
+
+.reportTypeTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222b45;
+  margin: 0 0 4px 0;
+}
+
+.reportTypeDescription {
+  font-size: 12px;
+  color: #8f9bb3;
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+.reportTypeBadge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quickStatsGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .categoriesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quickReportsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .reportTypesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .pageHeader {
+    flex-direction: column;
+  }
+
+  .headerActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .quickStatsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .categoriesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .quickReportsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .reportTypesGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* styles/reports.module.css - Add these skeleton styles at the end */
+
+/* =============================================
+   SKELETON LOADER
+   Animated shimmer rows — shown during loading.
+   Matches the pattern from Members and Committees modules.
+   ============================================= */
+
+/* Base shimmer block */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #fafbfc 0%,
+    #f0f3f7 40%,
+    #e8edf5 55%,
+    #f0f3f7 70%,
+    #fafbfc 100%
+  );
+  background-size: 300% 100%;
+  animation: shimmerWave 2s ease-in-out infinite;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 154, 244, 0.06);
+}
+
+@keyframes shimmerWave {
+  0% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* Full width shimmer block */
+.shimmerFull {
+  width: 100%;
+  height: 14px;
+}
+
+/* 70% width — for titles, longer text */
+.shimmerLg {
+  width: 70%;
+  height: 20px;
+}
+
+/* 60% width — for section titles */
+.shimmerMd {
+  width: 60%;
+  height: 18px;
+}
+
+/* 50% width — for medium text */
+.shimmerSm {
+  width: 50%;
+  height: 14px;
+}
+
+/* 40% width */
+.shimmerMdSm {
+  width: 40%;
+  height: 12px;
+}
+
+/* 30% width — for badges, short values */
+.shimmerXs {
+  width: 30%;
+  height: 10px;
+}
+
+/* 20% width — for very short text */
+.shimmerXxs {
+  width: 20%;
+  height: 8px;
+}
+
+/* Circle shimmer for icons/avatars */
+.shimmerCircle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #f0f4fb 0%, #e4ebf5 50%, #f0f4fb 100%);
+  background-size: 200% 200%;
+  animation: shimmerAvatar 2s ease-in-out infinite;
+}
+
+@keyframes shimmerAvatar {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Rounded shimmer for badges */
+.shimmerRounded {
+  border-radius: 999px;
+}
+
+/* Flex row for header skeleton */
+.shimmerHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Grid item skeleton */
+.shimmerGridItem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Card skeleton */
+.shimmerCard {
+  padding: 20px;
+  border: 1px solid #edf1f7;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+/* Card header skeleton */
+.shimmerCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+/* Card content skeleton */
+.shimmerCardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Quick report actions skeleton */
+.shimmerQuickActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Stats card skeleton */
+.shimmerStatsCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border: 1px solid #edf1f7;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.shimmerStatsInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Category card skeleton */
+.shimmerCategoryCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #edf1f7;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.shimmerCategoryHeader {
+  padding: 20px 20px 0 20px;
+}
+
+.shimmerCategoryHeaderTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.shimmerCategoryFooter {
+  padding: 16px 20px 20px 20px;
+  border-top: 1px solid #edf1f7;
+}
+
+/* Quick report card skeleton */
+.shimmerQuickReportCard {
+  padding: 16px;
+  border: 1px solid #edf1f7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.shimmerQuickReportHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Report type card skeleton */
+.shimmerReportTypeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #edf1f7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.shimmerReportTypeContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* styles/reports.module.css - Add/Update these styles */
+
+/* =============================================
+   QUICK ACCESS REPORTS
+   White cards with shadow and hover effects
+   ============================================= */
+
+.quickReportsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.quickReportCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #edf1f7;
+  padding: 20px;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.quickReportCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.quickReportHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.quickReportIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.quickReportBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.quickReportTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222b45;
+  margin: 0 0 8px 0;
+}
+
+.quickReportDescription {
+  font-size: 13px;
+  color: #8f9bb3;
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+}
+
+.quickReportActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.viewBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #222b45;
+  border: 1.5px solid #edf1f7;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.viewBtn:hover {
+  border-color: #009af4;
+  color: #009af4;
+}
+
+.downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #222b45;
+  border: 1.5px solid #edf1f7;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.downloadBtn:hover {
+  border-color: #009af4;
+  color: #009af4;
+}
+
+/* =============================================
+   REPORT TYPES SECTION
+   White cards with shadow and hover effects
+   ============================================= */
+
+.reportTypesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.reportTypeCard {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #edf1f7;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.reportTypeCard:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.reportTypeIconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.reportTypeContent {
+  flex: 1;
+}
+
+.reportTypeTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222b45;
+  margin: 0 0 6px 0;
+}
+
+.reportTypeDescription {
+  font-size: 13px;
+  color: #8f9bb3;
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+.reportTypeBadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+
+@media (max-width: 1024px) {
+  .quickReportsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .reportTypesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .quickReportsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .reportTypesGrid {
+    grid-template-columns: 1fr;
+  }
+}
