@@ -10,6 +10,46 @@ export interface AcademicRecord {
   endDate: string;
 }
 
+export interface ApiBand {
+  id?: string;
+  name: string;
+  description?: string;
+}
+
+export interface ApiUnit {
+  id?: string;
+  name: string;
+  description?: string;
+}
+
+export interface ApiBandMembership {
+  id?: string;
+  band: ApiBand;
+  startDate?: string;
+  endDate?: string;
+  isActive?: boolean;
+}
+
+export interface ApiUnitMembership {
+  id?: string;
+  unit: ApiUnit;
+  startDate?: string;
+  endDate?: string;
+  isActive?: boolean;
+}
+
+export interface ApiClassBatch {
+  id?: string;
+  name: string;
+}
+
+export interface ApiClassEnrollment {
+  id?: string;
+  classBatch?: ApiClassBatch;
+  startDate?: string;
+  endDate?: string;
+}
+
 export interface ApiMember {
   id?: string;                     // may not be in single member response
   memberCode: string;
@@ -37,6 +77,9 @@ export interface ApiMember {
   enrollETS: boolean;
   classBatchIds?: string[];
   academics?: AcademicRecord[];
+  bandMemberships?: ApiBandMembership[];
+  unitMemberships?: ApiUnitMembership[];
+  classEnrollments?: ApiClassEnrollment[];
   placeOfWork?: string;
   officeAddress?: string;
   suspensionStatus?: "active" | "suspended";

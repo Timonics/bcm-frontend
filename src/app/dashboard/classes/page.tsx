@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Award,
@@ -695,8 +696,11 @@ export default function ClassesPage() {
     });
   }, [etsSearch, etsYear]);
 
+  const router = useRouter();
+
   const handleViewBatch = (batch: BatchCard) => {
-    alert(`${batch.id} details are not wired yet.`);
+    const id = batch.id.toLowerCase();
+    router.push(`/dashboard/classes/${id}`);
   };
 
   const currentOverview =

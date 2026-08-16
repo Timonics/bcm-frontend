@@ -5,6 +5,18 @@ export type SessionType =
   | "Class Session"
   | "Special Program";
 export type AttendanceMode = "Physical" | "Online" | "Hybrid";
+export type EventType =
+  | "Sunday Service"
+  | "Wednesday Service"
+  | "Youth Meeting"
+  | "Prayer Meeting"
+  | "Special Service"
+  | "Bible Study"
+  | "Choir Practice"
+  | "Workers Meeting"
+  | "Outreach"
+  | "Conference";
+export type AttendanceStatus = "Verified" | "Pending" | "Draft";
 
 // Raw API session (from backend)
 export interface ApiAttendanceSession {
@@ -34,10 +46,16 @@ export interface ApiAttendanceSession {
 
 export interface AttendanceStats {
   totalRecords: number;
+  totalAttendance: number;
   thisMonthAttendance: number;
   weekTrend: number;
   highestAttendance: { count: number; eventName: string; date: string };
+  lowestAttendance: { count: number; eventName: string; date: string };
   averageAttendance: number;
+  adultsCount: number;
+  youthCount: number;
+  childrenCount: number;
+  firstTimersCount: number;
 }
 
 // UI record (what the page and modals use)
@@ -61,6 +79,9 @@ export interface AttendanceRecord {
   unitName?: string;
   classBatchId?: string;
   classBatchName?: string;
+  recordedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Payload for creating a session (matches API)

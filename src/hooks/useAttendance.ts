@@ -41,6 +41,11 @@ const mapSessionToRecord = (
 // Helper: compute stats from records
 const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
   const totalRecords = records.length;
+  const totalAttendance = records.reduce((sum, r) => sum + r.totalAttendance, 0);
+  const adultsCount = records.reduce((sum, r) => sum + r.adults, 0);
+  const youthCount = records.reduce((sum, r) => sum + r.youth, 0);
+  const childrenCount = records.reduce((sum, r) => sum + r.children, 0);
+  const firstTimersCount = records.reduce((sum, r) => sum + r.firstTimers, 0);
   const now = new Date();
   const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const thisMonthRecords = records.filter(
@@ -72,6 +77,20 @@ const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
     eventName: "",
     date: "",
   };
+  let lowest: AttendanceStats["lowestAttendance"] = {
+    count: 0,
+    eventName: "",
+    date: "",
+  };
+
+  if (records.length > 0) {
+    lowest = {
+      count: records[0].totalAttendance,
+      eventName: records[0].eventName,
+      date: records[0].date,
+    };
+  }
+
   for (const r of records) {
     if (r.totalAttendance > highest.count) {
       highest = {
@@ -80,18 +99,32 @@ const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
         date: r.date,
       };
     }
+
+    if (r.totalAttendance < lowest.count) {
+      lowest = {
+        count: r.totalAttendance,
+        eventName: r.eventName,
+        date: r.date,
+      };
+    }
   }
 
   const averageAttendance = totalRecords
-    ? thisMonthAttendance / totalRecords
+    ? totalAttendance / totalRecords
     : 0;
 
   return {
     totalRecords,
+    totalAttendance,
     thisMonthAttendance,
     weekTrend,
     highestAttendance: highest,
+    lowestAttendance: lowest,
     averageAttendance,
+    adultsCount,
+    youthCount,
+    childrenCount,
+    firstTimersCount,
   };
 };
 

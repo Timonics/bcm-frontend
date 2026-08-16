@@ -1,0 +1,456 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.backButton {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.titleLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #222b45;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #8f9bb3;
+}
+
+.headerActions {
+  display: flex;
+  gap: 12px;
+}
+
+.primaryButton,
+.outlineButton {
+  height: 42px;
+  border-radius: 10px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 0;
+  background: #0ea5e9;
+  color: #ffffff;
+}
+
+.outlineButton {
+  border: 1px solid #d6dbe4;
+  background: #ffffff;
+  color: #334155;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statCard {
+  background: #ffffff;
+  border: 1px solid #e7edf4;
+  border-radius: 14px;
+  padding: 18px;
+  position: relative;
+  min-height: 120px;
+}
+
+.statLabel {
+  margin: 0;
+  color: #8f9bb3;
+  font-size: 13px;
+}
+
+.statValue {
+  margin: 6px 0 0;
+  color: #222b45;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.alertBadge {
+  display: inline-flex;
+  margin-top: 10px;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #ea580c;
+}
+
+.statIconBox {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconBlue {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.iconGreen {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.iconOrange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.infoCard,
+.panelCard,
+.notesCard,
+.linkCard {
+  background: #ffffff;
+  border: 1px solid #e7edf4;
+  border-radius: 14px;
+}
+
+.infoCard {
+  padding: 24px;
+}
+
+.infoHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.infoTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.infoIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #222b45;
+}
+
+.categoryBadge {
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.categoryMinistry {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+.categorySupport {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.categoryAdmin {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.categoryOutreach {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.description {
+  margin: 18px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8f9bb3;
+}
+
+.metaGrid {
+  border-top: 1px solid #e7edf4;
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.metaIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metaLabel {
+  margin: 0;
+  color: #8f9bb3;
+  font-size: 13px;
+}
+
+.metaValue {
+  margin: 3px 0 0;
+  color: #222b45;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panelCard {
+  padding: 22px;
+}
+
+.panelTitle {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #222b45;
+}
+
+.objectivesList,
+.bulletedList,
+.notesList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.numberedItem,
+.bulletedItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.numberPill {
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bulletedItem svg {
+  color: #16a34a;
+  margin-top: 8px;
+}
+
+.linkCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.linkCard {
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.linkCardTitle {
+  margin: 0;
+  color: #222b45;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.linkCardMeta {
+  margin: 4px 0;
+  color: #8f9bb3;
+  font-size: 13px;
+}
+
+.linkCardSub {
+  margin: 0;
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.linkAction {
+  color: #334155;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.notesCard {
+  padding: 22px;
+}
+
+.notesTitle {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #222b45;
+}
+
+.notesList li {
+  position: relative;
+  padding-left: 18px;
+  color: #8f9bb3;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.notesList li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: #94a3b8;
+}
+
+@media (max-width: 1200px) {
+
+  .statsGrid,
+  .twoCol,
+  .linkCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .sectionTitle {
+    font-size: 18px;
+  }
+
+  .description {
+    font-size: 14px;
+  }
+
+  .metaValue {
+    font-size: 16px;
+  }
+
+  .panelTitle,
+  .linkCardTitle,
+  .notesTitle {
+    font-size: 18px;
+  }
+
+  .numberedItem,
+  .bulletedItem,
+  .linkAction {
+    font-size: 14px;
+  }
+
+  .linkCardMeta,
+  .notesList li {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 768px) {
+  .titleRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .titleLeft {
+    align-items: flex-start;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .statsGrid,
+  .metaGrid,
+  .twoCol,
+  .linkCards {
+    grid-template-columns: 1fr;
+  }
+}

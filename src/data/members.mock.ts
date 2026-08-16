@@ -164,8 +164,11 @@ function generateMember(index: number): Member {
     flag = faker.helpers.arrayElement(FLAG_TYPES);
   }
 
+  const id = `BCM${String(1000 + index + 1).padStart(4, "0")}`;
+
   return {
-    id: `BCM${String(1000 + index + 1).padStart(4, "0")}`,
+    id,
+    memberCode: id,
     name,
     gender,
     age,

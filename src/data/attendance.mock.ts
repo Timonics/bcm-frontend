@@ -11,22 +11,17 @@
 import { faker } from "@faker-js/faker";
 import type {
   AttendanceRecord,
-  EventType,
+  SessionType,
   AttendanceStatus,
   AttendanceStats,
 } from "@/types/attendance.types";
 
-const EVENT_TYPES: EventType[] = [
-  "Sunday Service",
-  "Wednesday Service",
-  "Youth Meeting",
-  "Prayer Meeting",
-  "Special Service",
-  "Bible Study",
-  "Choir Practice",
-  "Workers Meeting",
-  "Outreach",
-  "Conference",
+const EVENT_TYPES: SessionType[] = [
+  "General Service",
+  "Band Meeting",
+  "Unit Meeting",
+  "Class Session",
+  "Special Program",
 ];
 
 const LOCATIONS = [
@@ -49,37 +44,42 @@ const RECORDED_BY = [
   "Elder Michael Wilson",
 ];
 
-const EVENT_NAMES: Record<EventType, string[]> = {
-  "Sunday Service": [
+const EVENT_NAMES: Record<SessionType, string[]> = {
+  "General Service": [
     "New Year Service",
-    "Regular Sunday Service",
+    "Regular Service",
     "Communion Service",
     "Thanksgiving Service",
     "Family Service",
     "Healing Service",
   ],
-  "Wednesday Service": ["Bible Study", "Prayer Meeting", "Midweek Service", "Teaching Service"],
-  "Youth Meeting": ["Youth Night", "Youth Conference", "Youth Summit", "Young Adults Fellowship"],
-  "Prayer Meeting": ["Morning Prayer", "Night Vigil", "All Night Prayer", "Fasting Prayer"],
-  "Special Service": [
-    "Christmas Day Service",
-    "Easter Sunday",
-    "Leadership Conference",
-    "Annual Convention",
+  "Band Meeting": [
+    "Choir Team Meeting",
+    "Usher Team Briefing",
+    "Media Team Session",
+    "Protocol Team Planning",
   ],
-  "Bible Study": ["Book of Romans", "Gospel of John", "Acts Study", "Prophetic Study"],
-  "Choir Practice": ["Weekly Practice", "Concert Rehearsal", "Recording Session"],
-  "Workers Meeting": ["Leadership Training", "Ushers Meeting", "Technical Team Meeting"],
-  "Outreach": [
-    "Community Outreach",
-    "Hospital Visit",
-    "Prison Ministry",
-    "School Evangelism",
+  "Unit Meeting": [
+    "Prayer Unit Check-in",
+    "Follow-up Unit Sync",
+    "Welfare Unit Review",
+    "Evangelism Unit Planning",
   ],
-  "Conference": ["Annual Conference", "Leadership Summit", "Women's Conference", "Men's Conference"],
+  "Class Session": [
+    "Foundation Class",
+    "Baptism Class",
+    "Discipleship Class",
+    "Leadership Training Class",
+  ],
+  "Special Program": [
+    "Annual Conference",
+    "Leadership Summit",
+    "Women's Conference",
+    "Men's Conference",
+  ],
 };
 
-function generateEventName(eventType: EventType): string {
+function generateEventName(eventType: SessionType): string {
   const names = EVENT_NAMES[eventType];
   return faker.helpers.arrayElement(names);
 }
