@@ -2,33 +2,37 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { DashboardService } from "@/services/dashboard.service";
-
-export const dashboardKeys = {
-  overview: ["dashboard", "overview"] as const,
-  activeMembers: ["dashboard", "activeMembers"] as const,
-  recentActivity: ["dashboard", "recentActivity"] as const,
-};
+import type {
+  DashboardOverview,
+  ActiveMembersCount,
+  RecentActivityItem,
+} from "@/types/dashboard.types";
+import { queryKeys } from "@/lib/query-keys";
 
 export function useDashboardOverview() {
   return useQuery({
-    queryKey: dashboardKeys.overview,
+    queryKey: queryKeys.dashboard.overview(),
     queryFn: () => DashboardService.getOverview(),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 5 * 60_000,
   });
 }
 
 export function useActiveMembers() {
   return useQuery({
-    queryKey: dashboardKeys.activeMembers,
+    queryKey: queryKeys.dashboard.activeMembers(),
     queryFn: () => DashboardService.getActiveMembers(),
-    staleTime: 2 * 60 * 1000,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   });
 }
 
 export function useRecentActivity() {
   return useQuery({
-    queryKey: dashboardKeys.recentActivity,
+    queryKey: queryKeys.dashboard.recentActivity(),
     queryFn: () => DashboardService.getRecentActivity(),
-    staleTime: 3 * 60 * 1000,
+    staleTime: 3 * 60_000,
   });
 }
+
+// Re-exports for backwards compatibility
+export type { DashboardOverview, ActiveMembersCount, RecentActivityItem };

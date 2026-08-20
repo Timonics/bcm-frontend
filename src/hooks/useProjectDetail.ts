@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";                               // ✅ 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CommitteesService } from "@/services/committee.service";
-import { LeadershipService } from "@/services/leadership.service";   // ✅ ADDED
+import { LeadershipService } from "@/services/leadership.service";
+import { queryKeys } from "@/lib/query-keys";   // ✅ ADDED
 import type { Project, CommitteeMember, LeadershipAssignment, ProjectHistory } from "@/types/committees.types";
 import type { ApiProject } from "@/types/committees-api.types";
 
@@ -41,7 +42,7 @@ export function useProjectDetail(projectId: string) {
 
   // Query: project details
   const { data: apiProject, isLoading: projectLoading, error: projectError } = useQuery({
-    queryKey: ["project", projectId],
+    queryKey: queryKeys.committees.detail(projectId),
     queryFn: () => CommitteesService.getProjectById(projectId),
     enabled: !!projectId,
     staleTime: 5 * 60 * 1000,
@@ -49,7 +50,7 @@ export function useProjectDetail(projectId: string) {
 
   // Query: committee members
   const { data: apiMembers, isLoading: membersLoading } = useQuery({
-    queryKey: ["project-members", projectId],
+    queryKey: queryKeys.committees.members(projectId),
     queryFn: () => CommitteesService.getProjectMembers(projectId),
     enabled: !!projectId,
     staleTime: 2 * 60 * 1000,
@@ -57,7 +58,7 @@ export function useProjectDetail(projectId: string) {
 
   // ✅ NEW: fetch real leadership assignments for this committee
   const { data: leadershipResp, isLoading: leadershipLoading } = useQuery({
-    queryKey: ["project-leadership", projectId],
+    queryKey: queryKeys.leadership.assignments({ scopeEntity: "PROJECT", scopeId: projectId } as any),
     queryFn: () => LeadershipService.getAssignments({
       scopeEntity: "PROJECT",
       scopeId: projectId,
@@ -72,7 +73,7 @@ export function useProjectDetail(projectId: string) {
   // ✅ leadership now comes from real API; resp.data is array of LeadershipAssignment
   // In useProjectDetail.ts, inside the hook:
 const leadership = useMemo(() => {
-  const assignments = leadershipResp?.data || [];
+  const assignments = leadershipResp || [];
   const requiredRoles = ["Chairperson", "Secretary", "Coordinator"];
   const roleMap = new Map();
   
@@ -127,7 +128,7 @@ const leadership = useMemo(() => {
     },
     onSuccess: () => {
       toast.success("Project updated");
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.detail(projectId) });
     },
     onError: (error: any) => toast.error(error.message || "Update failed"),
   });
@@ -136,7 +137,7 @@ const leadership = useMemo(() => {
     mutationFn: () => CommitteesService.deleteProject(projectId),
     onSuccess: () => {
       toast.success("Project archived");
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.all() });
     },
     onError: (error: any) => toast.error(error.message || "Delete failed"),
   });
@@ -145,18 +146,18 @@ const leadership = useMemo(() => {
     mutationFn: () => CommitteesService.completeProject(projectId),
     onSuccess: () => {
       toast.success("Project marked completed");
-      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.detail(projectId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.all() });
     },
     onError: (error: any) => toast.error(error.message || "Failed to complete"),
   });
 
   const assignMemberMutation = useMutation({
     mutationFn: ({ memberId, startDate }: { memberId: string; startDate: string }) =>
-      CommitteesService.assignMember(projectId, memberId, startDate),
+      CommitteesService.assignMember(projectId, { memberId, startDate }),
     onSuccess: () => {
       toast.success("Member added");
-      queryClient.invalidateQueries({ queryKey: ["project-members", projectId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.members(projectId) });
       setSelectedMemberId(null);
     },
     onError: (error: any) => toast.error(error.message || "Failed to add member"),
@@ -166,7 +167,7 @@ const leadership = useMemo(() => {
     mutationFn: (memberId: string) => CommitteesService.removeMember(projectId, memberId),
     onSuccess: () => {
       toast.success("Member removed");
-      queryClient.invalidateQueries({ queryKey: ["project-members", projectId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.members(projectId) });
       setSelectedMemberId(null);
     },
     onError: (error: any) => toast.error(error.message || "Failed to remove member"),
@@ -185,7 +186,7 @@ const leadership = useMemo(() => {
       }),
     onSuccess: () => {
       toast.success("Leadership assigned");
-      queryClient.invalidateQueries({ queryKey: ["project-leadership", projectId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.leadership.all() });
       setSelectedLeaderRole(null);
     },
     onError: (error: any) => toast.error(error.message || "Failed to assign leadership"),
@@ -197,7 +198,7 @@ const leadership = useMemo(() => {
       LeadershipService.updateAssignment(assignmentId, { leadershipStatus, endReason, endDate }),
     onSuccess: () => {
       toast.success("Leadership updated");
-      queryClient.invalidateQueries({ queryKey: ["project-leadership", projectId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.leadership.all() });
     },
     onError: (error: any) => toast.error(error.message || "Failed to update leadership"),
   });
@@ -207,7 +208,7 @@ const leadership = useMemo(() => {
     mutationFn: (assignmentId: string) => LeadershipService.deleteAssignment(assignmentId),
     onSuccess: () => {
       toast.success("Leadership removed");
-      queryClient.invalidateQueries({ queryKey: ["project-leadership", projectId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.leadership.all() });
     },
     onError: (error: any) => toast.error(error.message || "Failed to delete leadership"),
   });

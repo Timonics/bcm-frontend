@@ -102,11 +102,19 @@ export default function VerifyPage() {
 
   /**
    * Email and role read from sessionStorage (set during login flow).
-   * We use sessionStorage because it's cleared when the browser tab is closed,
-   * and it's only needed for this step.
+   * Captured once on mount via lazy initial state — NOT re-read on every
+   * render. useAuth's verifyOtp onSuccess clears these keys before
+   * navigating away, and this component is still mounted during that
+   * (client-side route transitions are async); re-reading sessionStorage
+   * live would see them as empty right after a successful verification
+   * and incorrectly trip the "missing session" redirect below.
    */
-  const email = typeof window !== "undefined" ? sessionStorage.getItem("otpEmail") || "" : "";
-  const role = typeof window !== "undefined" ? sessionStorage.getItem("otpRole") || "" : "";
+  const [email] = useState(() =>
+    typeof window !== "undefined" ? sessionStorage.getItem("otpEmail") || "" : "",
+  );
+  const [role] = useState(() =>
+    typeof window !== "undefined" ? sessionStorage.getItem("otpRole") || "" : "",
+  );
 
   /**
    * Redirect to login if email or role is missing (user might have bypassed flow).

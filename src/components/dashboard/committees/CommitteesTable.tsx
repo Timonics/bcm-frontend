@@ -82,6 +82,7 @@ function getStatusClass(status: ProjectStatus): string {
     Active: styles.statusActive,
     Completed: styles.statusCompleted,
     Planned: styles.statusPlanned,
+    Archived: styles.statusCompleted,
   };
   return map[status] ?? "";
 }

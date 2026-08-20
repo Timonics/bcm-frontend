@@ -7,38 +7,40 @@ import { AttendanceService } from "@/services/attendance.service";
 import type {
   ApiAttendanceSession,
   AttendanceRecord,
+  AttendanceStatus,
   CreateAttendanceData,
   AttendanceStats,
+  MarkAttendancePayload,
+  QuickCountPayload,
 } from "@/types/attendance.types";
+import { queryKeys } from "@/lib/query-keys";
 
-// Helper: Convert API session to UI record
-const mapSessionToRecord = (
-  session: ApiAttendanceSession,
-): AttendanceRecord => {
-  let status: "Verified" | "Pending" | "Draft" = "Pending";
-  if (session.status === "closed") status = "Verified";
-  if (session.status === "open") status = "Pending";
-
-  const totalCount = session.totalCount || 0;
-
+// ─── Helpers ────────────────────────────────────────────────────────────────
+const mapSessionToRecord = (session: ApiAttendanceSession): AttendanceRecord => {
+  const status: AttendanceStatus =
+    session.status === "closed" ? "Verified" : "Pending";
+  const totalCount = session.totalCount ?? 0;
+  const maleCount = session.maleCount ?? 0;
+  const femaleCount = session.femaleCount ?? 0;
   return {
     id: session.id,
-    date: session.date || session.sessionDate,
+    date: session.sessionDate ?? session.date ?? "",
     eventName: session.title,
     eventType: session.sessionType,
     location: session.attendanceMode,
     totalAttendance: totalCount,
-    adults: totalCount,
+    adults: maleCount + femaleCount || totalCount,
     youth: 0,
     children: 0,
     firstTimers: 0,
     status,
     notes: session.description,
     mode: session.attendanceMode,
+    recordedBy:
+      typeof session.createdBy === "string" ? session.createdBy : session.createdBy?.name,
   };
 };
 
-// Helper: compute stats from records
 const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
   const totalRecords = records.length;
   const totalAttendance = records.reduce((sum, r) => sum + r.totalAttendance, 0);
@@ -46,10 +48,11 @@ const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
   const youthCount = records.reduce((sum, r) => sum + r.youth, 0);
   const childrenCount = records.reduce((sum, r) => sum + r.children, 0);
   const firstTimersCount = records.reduce((sum, r) => sum + r.firstTimers, 0);
+
   const now = new Date();
   const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const thisMonthRecords = records.filter(
-    (r) => new Date(r.date) >= firstOfMonth,
+    (r) => r.date && new Date(r.date) >= firstOfMonth,
   );
   const thisMonthAttendance = thisMonthRecords.reduce(
     (sum, r) => sum + r.totalAttendance,
@@ -59,59 +62,43 @@ const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
   const lastWeekRecords = records.filter(
-    (r) => new Date(r.date) >= oneWeekAgo && new Date(r.date) < now,
+    (r) => r.date && new Date(r.date) >= oneWeekAgo && new Date(r.date) < now,
+  );
+  const thisWeekRecords = records.filter(
+    (r) => r.date && new Date(r.date) >= oneWeekAgo,
   );
   const lastWeekTotal = lastWeekRecords.reduce(
     (sum, r) => sum + r.totalAttendance,
     0,
   );
-  const thisWeekTotal = records
-    .filter((r) => new Date(r.date) >= oneWeekAgo)
-    .reduce((sum, r) => sum + r.totalAttendance, 0);
+  const thisWeekTotal = thisWeekRecords.reduce(
+    (sum, r) => sum + r.totalAttendance,
+    0,
+  );
   const weekTrend = lastWeekTotal
     ? ((thisWeekTotal - lastWeekTotal) / lastWeekTotal) * 100
     : 0;
 
-  let highest: AttendanceStats["highestAttendance"] = {
-    count: 0,
-    eventName: "",
-    date: "",
-  };
+  let highest: AttendanceStats["highestAttendance"] = { count: 0, eventName: "", date: "" };
   let lowest: AttendanceStats["lowestAttendance"] = {
-    count: 0,
+    count: Number.MAX_SAFE_INTEGER,
     eventName: "",
     date: "",
   };
-
-  if (records.length > 0) {
-    lowest = {
-      count: records[0].totalAttendance,
-      eventName: records[0].eventName,
-      date: records[0].date,
-    };
-  }
 
   for (const r of records) {
     if (r.totalAttendance > highest.count) {
-      highest = {
-        count: r.totalAttendance,
-        eventName: r.eventName,
-        date: r.date,
-      };
+      highest = { count: r.totalAttendance, eventName: r.eventName, date: r.date };
     }
-
     if (r.totalAttendance < lowest.count) {
-      lowest = {
-        count: r.totalAttendance,
-        eventName: r.eventName,
-        date: r.date,
-      };
+      lowest = { count: r.totalAttendance, eventName: r.eventName, date: r.date };
     }
   }
+  if (lowest.count === Number.MAX_SAFE_INTEGER) {
+    lowest = { count: 0, eventName: "", date: "" };
+  }
 
-  const averageAttendance = totalRecords
-    ? totalAttendance / totalRecords
-    : 0;
+  const averageAttendance = totalRecords ? totalAttendance / totalRecords : 0;
 
   return {
     totalRecords,
@@ -128,73 +115,69 @@ const computeStats = (records: AttendanceRecord[]): AttendanceStats => {
   };
 };
 
+// ─── Hook ──────────────────────────────────────────────────────────────────
 export function useAttendance() {
   const queryClient = useQueryClient();
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [dateRange, setDateRange] = useState<
-    "all" | "today" | "week" | "month" | "year"
-  >("all");
+  const [dateRange, setDateRange] = useState<"all" | "today" | "week" | "month" | "year">("all");
   const [eventTypeFilter, setEventTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [selectedRecord, setSelectedRecord] = useState<AttendanceRecord | null>(
-    null,
-  );
+  const [selectedRecord, setSelectedRecord] = useState<AttendanceRecord | null>(null);
 
-  const getDateParams = () => {
+  // ─── Date range → query params ────────────────────────────────────────────
+  const { startDate, endDate } = useMemo(() => {
     const now = new Date();
-    let startDate: string | undefined;
-    let endDate: string | undefined;
-
+    let start: string | undefined;
+    let end: string | undefined;
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
     if (dateRange === "today") {
-      startDate = now.toISOString().slice(0, 10);
-      endDate = startDate;
+      start = end = iso(now);
     } else if (dateRange === "week") {
-      const weekAgo = new Date(now);
-      weekAgo.setDate(now.getDate() - 7);
-      startDate = weekAgo.toISOString().slice(0, 10);
-      endDate = now.toISOString().slice(0, 10);
+      const w = new Date(now);
+      w.setDate(now.getDate() - 7);
+      start = iso(w);
+      end = iso(now);
     } else if (dateRange === "month") {
-      const monthAgo = new Date(now);
-      monthAgo.setMonth(now.getMonth() - 1);
-      startDate = monthAgo.toISOString().slice(0, 10);
-      endDate = now.toISOString().slice(0, 10);
+      const m = new Date(now);
+      m.setMonth(now.getMonth() - 1);
+      start = iso(m);
+      end = iso(now);
     } else if (dateRange === "year") {
-      const yearAgo = new Date(now);
-      yearAgo.setFullYear(now.getFullYear() - 1);
-      startDate = yearAgo.toISOString().slice(0, 10);
-      endDate = now.toISOString().slice(0, 10);
+      const y = new Date(now);
+      y.setFullYear(now.getFullYear() - 1);
+      start = iso(y);
+      end = iso(now);
     }
-    // For "all", both startDate and endDate remain undefined → no date filter
+    return { startDate: start, endDate: end };
+  }, [dateRange]);
 
-    return { startDate, endDate };
-  };
-
-  const { startDate, endDate } = getDateParams();
   const typeFilterAPI = eventTypeFilter !== "all" ? eventTypeFilter : undefined;
   const statusAPI =
-    statusFilter !== "all"
-      ? statusFilter === "Verified"
-        ? "closed"
-        : "open"
-      : undefined;
+    statusFilter === "Verified"
+      ? "closed"
+      : statusFilter === "Pending"
+        ? "open"
+        : undefined;
 
+  const filters = {
+    startDate,
+    endDate,
+    type: typeFilterAPI,
+    status: statusAPI,
+  };
+
+  // ─── List query ───────────────────────────────────────────────────────────
   const {
     data: sessions,
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["attendance", startDate, endDate, typeFilterAPI, statusAPI],
-    queryFn: () =>
-      AttendanceService.getSessions({
-        startDate,
-        endDate,
-        type: typeFilterAPI,
-        status: statusAPI,
-      }),
-    staleTime: 3 * 60 * 1000,
+    queryKey: queryKeys.attendance.sessions(filters as Record<string, unknown>),
+    queryFn: () => AttendanceService.getSessions(filters),
   });
 
   const allRecords: AttendanceRecord[] = useMemo(() => {
@@ -203,17 +186,14 @@ export function useAttendance() {
   }, [sessions]);
 
   const filteredRecords = useMemo(() => {
-    let records = allRecords;
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      records = records.filter(
-        (r) =>
-          r.eventName.toLowerCase().includes(q) ||
-          r.eventType.toLowerCase().includes(q) ||
-          r.location.toLowerCase().includes(q),
-      );
-    }
-    return records;
+    if (!searchQuery) return allRecords;
+    const q = searchQuery.toLowerCase();
+    return allRecords.filter(
+      (r) =>
+        r.eventName.toLowerCase().includes(q) ||
+        r.eventType.toLowerCase().includes(q) ||
+        (r.location || "").toLowerCase().includes(q),
+    );
   }, [allRecords, searchQuery]);
 
   const stats = useMemo(() => computeStats(filteredRecords), [filteredRecords]);
@@ -234,37 +214,49 @@ export function useAttendance() {
     setStatusFilter("all");
   };
 
-  // Mutations
+  // ─── Mutations ────────────────────────────────────────────────────────────
   const createMutation = useMutation({
     mutationFn: (payload: CreateAttendanceData) =>
       AttendanceService.createSession(payload),
     onSuccess: () => {
       toast.success("Attendance session created");
-      queryClient.invalidateQueries({ queryKey: ["attendance"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendance.sessions({}) });
       setIsCreateModalOpen(false);
     },
-    onError: (error: any) => toast.error(error.message || "Creation failed"),
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({ id }: { id: string }) => AttendanceService.closeSession(id),
+  const closeMutation = useMutation({
+    mutationFn: (id: string) => AttendanceService.closeSession(id),
     onSuccess: () => {
       toast.success("Session closed");
-      queryClient.invalidateQueries({ queryKey: ["attendance"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendance.all() });
       setIsEditModalOpen(false);
     },
-    onError: (error: any) =>
-      toast.error(error.message || "Failed to close session"),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => AttendanceService.deleteSession(id),
-    onSuccess: () => {
-      toast.success("Session deleted");
-      queryClient.invalidateQueries({ queryKey: ["attendance"] });
-      setIsEditModalOpen(false);
+  const markAttendanceMutation = useMutation({
+    mutationFn: ({
+      sessionId,
+      payload,
+    }: {
+      sessionId: string;
+      payload: MarkAttendancePayload;
+    }) => AttendanceService.markAttendance(sessionId, payload),
+    onSuccess: (_data, { sessionId }) => {
+      toast.success("Attendance marked");
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendance.session(sessionId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendance.all() });
     },
-    onError: (error: any) => toast.error(error.message || "Delete failed"),
+  });
+
+  const quickCountMutation = useMutation({
+    mutationFn: ({ sessionId, payload }: { sessionId: string; payload: QuickCountPayload }) =>
+      AttendanceService.submitQuickCount(sessionId, payload),
+    onSuccess: (_data, { sessionId }) => {
+      toast.success("Quick count submitted");
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendance.session(sessionId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.attendance.all() });
+    },
   });
 
   const exportMutation = useMutation({
@@ -285,32 +277,26 @@ export function useAttendance() {
       window.URL.revokeObjectURL(url);
       toast.success("Export started");
     },
-    onError: (error: any) => toast.error(error.message || "Export failed"),
+    onError: (error: any) =>
+      toast.error(error.message || "Export endpoint not available — live API does not expose /attendance/export"),
   });
 
-  const createRecord = (data: CreateAttendanceData) => {
-    createMutation.mutate(data);
+  // ─── Adapter functions for the page ──────────────────────────────────────
+  const createRecord = (data: CreateAttendanceData) => createMutation.mutate(data);
+  const updateRecord = ({ id }: { id: string; data: Partial<AttendanceRecord> }) =>
+    closeMutation.mutate(id);
+  const deleteRecord = (_id: string) => {
+    // The live API does not expose DELETE /attendance/sessions/{id}.
+    // Sessions are closed via PUT /close. Surface a clear message instead.
+    toast.error("Sessions can be closed, not deleted. Use the Close action.");
   };
-
-  const updateRecord = ({
-    id,
-    data,
-  }: {
-    id: string;
-    data: Partial<AttendanceRecord>;
-  }) => {
-    if (data.status === "Verified") {
-      updateMutation.mutate({ id });
-    }
-  };
-
-  const deleteRecord = (id: string) => deleteMutation.mutate(id);
   const exportRecords = () => exportMutation.mutate();
 
   return {
     records: filteredRecords,
     stats,
     isLoading,
+    error,
     searchQuery,
     setSearchQuery,
     dateRange,
@@ -333,5 +319,21 @@ export function useAttendance() {
     updateRecord,
     deleteRecord,
     exportRecords,
+    // Phase 3 additions
+    markAttendance: markAttendanceMutation.mutateAsync,
+    isMarkingAttendance: markAttendanceMutation.isPending,
+    submitQuickCount: quickCountMutation.mutateAsync,
+    isSubmittingQuickCount: quickCountMutation.isPending,
+    closeSession: closeMutation.mutateAsync,
+    isClosing: closeMutation.isPending,
   };
+}
+
+// Single-session detail hook for the [id] page
+export function useAttendanceSession(sessionId: string) {
+  return useQuery({
+    queryKey: queryKeys.attendance.session(sessionId),
+    queryFn: () => AttendanceService.getSessionById(sessionId),
+    enabled: !!sessionId,
+  });
 }

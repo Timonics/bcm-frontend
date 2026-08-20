@@ -3,67 +3,70 @@
 /**
  * members/page.tsx — Members Dashboard Page
  *
- * Assembles all members components into the full page.
- * Manages data via useMembers hook.
- * Renders:
- * 1. MembersHeader    — title + action buttons
- * 2. MembersFilter    — search + dropdowns + pills
- * 3. MembersStats     — 4 stat cards
- * 4. Table card:
- *    - MembersTable   — desktop table (hidden on mobile)
- *    - MobileCards    — mobile card list (hidden on desktop)
- *    - MembersPagination — pagination controls
+ * Owns the filter state and pagination. Passes sliced data to the
+ * table and mobile card. Triggers invalidation on filter change so
+ * the table reloads from the backend.
+ *
+ * The wrapper card groups the table / mobile list / pagination together.
  */
 
+import { useMemo, useState } from "react";
 import MembersHeader from "@/components/dashboard/members/MembersHeader";
-import MembersFilter from "@/components/dashboard/members/MembersFilters";
+import MembersFilters from "@/components/dashboard/members/MembersFilters";
 import MembersStats from "@/components/dashboard/members/MembersStats";
 import MembersTable from "@/components/dashboard/members/MembersTable";
 import MembersMobileCard from "@/components/dashboard/members/MembersMobileCard";
 import MembersPagination from "@/components/dashboard/members/MembersPagination";
 import MembersMobileSkeleton from "@/components/dashboard/members/MembersMobileSkeleton";
 import { useMembers } from "@/hooks/useMembers";
+import type { MemberFilters } from "@/types/members.types";
 import styles from "@/styles/members.module.css";
 
-export default function MembersPage() {
-  const {
-    members,
-    stats,
-    clearFilters,
-    activeFilterCount,
-    isLoading,
-    isError,
-    filters,
-    setFilters,
-    pagination,
-    setPage,
-  } = useMembers();
+const PAGE_SIZE = 10;
 
-  console.log("MembersPage render", { members, stats, filters, pagination });
+const EMPTY_FILTERS: MemberFilters = {
+  search: "",
+  gender: "",
+  bandId: "",
+  unitId: "",
+  classBatchId: "",
+  status: "",
+};
+
+export default function MembersPage() {
+  const [filters, setFilters] = useState<MemberFilters>(EMPTY_FILTERS);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const { members, stats, isLoading, isError } = useMembers(filters);
+
+  // Client-side slice for paging
+  const totalItems = members.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const pageMembers = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return members.slice(start, start + PAGE_SIZE);
+  }, [members, currentPage]);
+
+  const handleClearFilters = () => {
+    setFilters(EMPTY_FILTERS);
+    setCurrentPage(1);
+  };
+
+  const handleFilterChange = (next: MemberFilters) => {
+    setFilters(next);
+    setCurrentPage(1);
+  };
 
   return (
     <div className={styles.pageWrapper}>
-      {/**
-       * PAGE HEADER
-       * "Membership List" + Import CSV + Add Member
-       */}
       <MembersHeader />
 
-      {/**
-       * FILTER CARD
-       * Search + dropdowns + active filter pills
-       */}
-      <MembersFilter
+      <MembersFilters
         filters={filters}
-        onFiltersChange={setFilters}
-        onClearFilters={clearFilters}
-        activeFilterCount={activeFilterCount}
+        onFiltersChange={handleFilterChange}
+        onClearFilters={handleClearFilters}
       />
 
-      {/**
-       * STATS ROW
-       * Total / Active / Overgrown / Suspended
-       */}
       <MembersStats
         total={stats.total}
         active={stats.active}
@@ -71,51 +74,30 @@ export default function MembersPage() {
         suspended={stats.suspended}
       />
 
-      {/**
-       * TABLE CARD
-       * Desktop table + mobile cards + pagination
-       * all wrapped in one white card.
-       */}
       <div className={styles.tableCard}>
-        {/**
-         * DESKTOP TABLE
-         * Shows skeleton during loading.
-         * Hidden below 640px via CSS.
-         */}
         <MembersTable
-          members={members}
+          members={pageMembers}
           isLoading={isLoading}
           isError={isError}
         />
 
         {isLoading ? (
-          /**
-           * MOBILE SKELETON
-           * Shows shimmer cards while data is loading.
-           * Mirrors the mobile card structure.
-           * Only visible below 640px via CSS.
-           */
           <MembersMobileSkeleton />
         ) : (
-          /**
-           * MOBILE CARDS
-           * Real data — shown below 640px instead of table.
-           */
           <div className={styles.mobileCards}>
-            {members.map((member) => (
+            {pageMembers.map((member) => (
               <MembersMobileCard key={member.id} member={member} />
             ))}
           </div>
         )}
 
-        {/**
-         * PAGINATION
-         * Showing X-Y of Z + page number buttons.
-         * Works for both table and mobile card views.
-         */}
         <MembersPagination
-          pagination={pagination}
-          onPageChange={setPage}
+          pagination={{
+            currentPage,
+            pageSize: PAGE_SIZE,
+            totalItems,
+          }}
+          onPageChange={setCurrentPage}
           isLoading={isLoading}
         />
       </div>

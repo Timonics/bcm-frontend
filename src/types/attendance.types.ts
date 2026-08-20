@@ -5,6 +5,7 @@ export type SessionType =
   | "Class Session"
   | "Special Program";
 export type AttendanceMode = "Physical" | "Online" | "Hybrid";
+export type AttendanceMarkingMode = "Manual" | "Automatic";
 export type EventType =
   | "Sunday Service"
   | "Wednesday Service"
@@ -18,30 +19,28 @@ export type EventType =
   | "Conference";
 export type AttendanceStatus = "Verified" | "Pending" | "Draft";
 
-// Raw API session (from backend)
+// Status values returned by the live backend — "open" / "closed".
+// The UI surfaces these as "Pending" / "Verified" respectively.
+export type ApiSessionStatus = "open" | "closed";
+
+// ─── Raw API session (assumed shape — Swagger GET response is undocumented) ──
 export interface ApiAttendanceSession {
   id: string;
   title: string;
-  sessionType: SessionType;
+  sessionType: string;
   sessionDate: string;
-  date?: string; // for backward compatibility, if sessionDate is missing
-  attendanceMode: AttendanceMode;
-  markingMode: "Manual" | "QR" | "MemberList";
+  date?: string;
+  attendanceMode: string;
+  markingMode?: string;
   entityId?: string;
   description?: string;
-  status: "open" | "closed";
+  status: ApiSessionStatus | string;
   totalCount?: number;
   maleCount?: number;
   femaleCount?: number;
-  createdBy:
-    | {
-        id: string;
-        name: string;
-        email: string;
-      }
-    | string;
-  createdAt: string;
-  updatedAt: string;
+  createdBy?: string | { id: string; name: string; email: string };
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AttendanceStats {
@@ -58,21 +57,21 @@ export interface AttendanceStats {
   firstTimersCount: number;
 }
 
-// UI record (what the page and modals use)
+// ─── UI record (what the page and modals use) ─────────────────────────────────
 export interface AttendanceRecord {
   id: string;
   date: string;
   eventName: string;
-  eventType: SessionType;
+  eventType: string;
   location: string;
   totalAttendance: number;
   adults: number;
   youth: number;
   children: number;
   firstTimers: number;
-  status: "Verified" | "Pending" | "Draft";
+  status: AttendanceStatus;
   notes?: string;
-  mode?: AttendanceMode;
+  mode?: string;
   bandId?: string;
   bandName?: string;
   unitId?: string;
@@ -84,16 +83,27 @@ export interface AttendanceRecord {
   updatedAt?: string;
 }
 
-// Payload for creating a session (matches API)
+// ─── Payload for creating a session (matches API) ────────────────────────────
 export interface CreateAttendanceData {
   title: string;
   type: SessionType;
   description?: string;
   date: string;
   mode: AttendanceMode;
+  markingMode?: AttendanceMarkingMode;
+  entityId?: string;
 }
 
-// ✅ Add this – for quick count submission
+// ─── POST /attendance/sessions/{id}/mark (MarkAttendanceDto) ─────────────────
+export interface MarkAttendancePayload {
+  attendees: Array<{
+    memberId: string;
+    status: string; // "present" | "absent" | "late"
+    timestamp?: string;
+  }>;
+}
+
+// ─── POST /attendance/sessions/{id}/quick-count (SubmitQuickCountDto) ─────────
 export interface QuickCountPayload {
   maleCount: number;
   femaleCount: number;

@@ -1,94 +1,69 @@
 "use client";
 
-/**
- * NotificationDropdown.tsx
- *
- * Dropdown panel showing recent notifications.
- * Rendered inside the header when bell is clicked.
- * Closes when clicking outside via useEffect listener.
- */
-
 import { useEffect, useRef } from "react";
-import { Clock, Crown, Users, GraduationCap } from "lucide-react";
+import {
+  Clock,
+  Crown,
+  Users,
+  GraduationCap,
+  UserPlus,
+  Calendar,
+  Activity,
+} from "lucide-react";
+import { useRecentActivity } from "@/hooks/useDashboard";
 import styles from "@/styles/dashboard.module.css";
 
-/**
- * NOTIFICATIONS DATA
- * Static mock data for the notification list.
- * Replace with real API data when backend is ready.
- */
-const NOTIFICATIONS = [
-  {
-    id: 1,
-    title: "Leadership Term Expiring",
-    description: "Michael Chen's tenure expires in 7 days",
-    time: "2 hours ago",
-    icon: Crown,
-    /** Background and icon color for this notification type */
-    iconBg: "#fff7ed",
-    iconColor: "#ea580c",
-    unread: true,
-  },
-  {
-    id: 2,
-    title: "New Member Added",
-    description: "Sarah Johnson joined Youth Band",
-    time: "5 hours ago",
-    icon: Users,
-    iconBg: "#eff6ff",
-    iconColor: "#2563eb",
-    unread: true,
-  },
-  {
-    id: 3,
-    title: "Class Completed",
-    description: "12 members completed Baptismal Class",
-    time: "1 day ago",
-    icon: GraduationCap,
-    iconBg: "#f0fdf4",
-    iconColor: "#16a34a",
-    unread: true,
-  },
-];
+const typeIcon = (type: string) => {
+  const t = (type || "").toLowerCase();
+  if (t.includes("leadership") || t.includes("assignment")) return Crown;
+  if (t.includes("member")) return UserPlus;
+  if (t.includes("class") || t.includes("graduation")) return GraduationCap;
+  if (t.includes("attendance") || t.includes("session")) return Calendar;
+  if (t.includes("band") || t.includes("unit")) return Users;
+  return Activity;
+};
+
+const typeIconBg = (type: string) => {
+  const t = (type || "").toLowerCase();
+  if (t.includes("leadership")) return { bg: "#fff7ed", fg: "#ea580c" };
+  if (t.includes("member")) return { bg: "#eff6ff", fg: "#2563eb" };
+  if (t.includes("class")) return { bg: "#f0fdf4", fg: "#16a34a" };
+  if (t.includes("attendance")) return { bg: "#fff7ed", fg: "#ea580c" };
+  return { bg: "#f5f3ff", fg: "#7c3aed" };
+};
+
+const formatRelative = (dateStr: string) => {
+  const date = new Date(dateStr);
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
+  return date.toLocaleDateString();
+};
 
 interface NotificationDropdownProps {
-  /** Called when clicking outside or "View All" */
   onClose: () => void;
 }
 
-export default function NotificationDropdown({
-  onClose,
-}: NotificationDropdownProps) {
-  /**
-   * dropdownRef
-   * Ref attached to the dropdown container.
-   * Used to detect clicks outside the dropdown.
-   */
+export default function NotificationDropdown({ onClose }: NotificationDropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const { data: items, isLoading } = useRecentActivity();
 
   useEffect(() => {
-    /**
-     * handleClickOutside
-     * Closes the dropdown when user clicks
-     * anywhere outside the dropdown panel.
-     */
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         onClose();
       }
     };
-
-    /** Attach listener on mount */
     document.addEventListener("mousedown", handleClickOutside);
-
-    /** Clean up listener on unmount */
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [onClose]);
+
+  const list = items ?? [];
 
   return (
     <div
@@ -97,82 +72,57 @@ export default function NotificationDropdown({
       role="dialog"
       aria-label="Notifications"
     >
-
-      {/**
-       * DROPDOWN HEADER
-       * Title + unread count subtitle
-       */}
       <div className={styles.notifDropdownHeader}>
         <p className={styles.notifDropdownTitle}>Notifications</p>
         <p className={styles.notifDropdownSubtitle}>
-          You have {NOTIFICATIONS.filter((n) => n.unread).length} unread
-          notifications
+          {list.length > 0
+            ? `${list.length} recent item${list.length > 1 ? "s" : ""} from the dashboard feed`
+            : "No recent activity"}
         </p>
       </div>
 
-      {/**
-       * NOTIFICATION LIST
-       * Scrollable list of recent notifications.
-       */}
       <div className={styles.notifList}>
-        {NOTIFICATIONS.map((notif) => {
-          const Icon = notif.icon;
-          return (
-            <div key={notif.id} className={styles.notifItem}>
-
-              {/**
-               * NOTIFICATION ICON BOX
-               * Colored background matching notification type.
-               */}
-              <div
-                className={styles.notifItemIcon}
-                style={{ background: notif.iconBg }}
-              >
-                <Icon
-                  width={16}
-                  height={16}
-                  color={notif.iconColor}
-                  aria-hidden="true"
-                />
-              </div>
-
-              {/** Notification text content */}
-              <div className={styles.notifItemContent}>
-                <p className={styles.notifItemTitle}>{notif.title}</p>
-                <p className={styles.notifItemDesc}>{notif.description}</p>
-                <p className={styles.notifItemTime}>
-                  <Clock width={11} height={11} aria-hidden="true" />
-                  {notif.time}
-                </p>
-              </div>
-
-              {/** Blue unread dot on the right */}
-              {notif.unread && (
+        {isLoading ? (
+          <div className="p-6 text-center text-sm text-[#8F9BB3]">Loading...</div>
+        ) : list.length === 0 ? (
+          <div className="p-6 text-center text-sm text-[#8F9BB3]">
+            No notifications to show
+          </div>
+        ) : (
+          list.map((n) => {
+            const Icon = typeIcon(n.type);
+            const colors = typeIconBg(n.type);
+            return (
+              <div key={`${n.type}-${n.createdAt}-${n.title}`} className={styles.notifItem}>
                 <div
-                  className={styles.notifUnreadDot}
-                  aria-label="Unread notification"
-                />
-              )}
-
-            </div>
-          );
-        })}
+                  className={styles.notifItemIcon}
+                  style={{ background: colors.bg }}
+                >
+                  <Icon width={16} height={16} color={colors.fg} aria-hidden="true" />
+                </div>
+                <div className={styles.notifItemContent}>
+                  <p className={styles.notifItemTitle}>{n.title}</p>
+                  <p className={styles.notifItemDesc}>{n.description}</p>
+                  <p className={styles.notifItemTime}>
+                    <Clock width={11} height={11} aria-hidden="true" />
+                    {formatRelative(n.createdAt)}
+                  </p>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
 
-      {/**
-       * DROPDOWN FOOTER
-       * "View All Notifications" button
-       */}
       <div className={styles.notifDropdownFooter}>
         <button
           className={styles.notifViewAllBtn}
           onClick={onClose}
-          aria-label="View all notifications"
+          aria-label="Close notifications"
         >
-          View All Notifications
+          Close
         </button>
       </div>
-
     </div>
   );
 }

@@ -46,7 +46,7 @@ interface Project {
     | "Outreach";
   year: number;
   committeeSize: number;
-  status: "Active" | "Completed" | "Planned";
+  status: "Active" | "Completed" | "Planned" | "Archived";
   startDate: string;
   endDate?: string;
   description?: string;
@@ -88,7 +88,7 @@ export default function EditProjectModal({
     description: "",
     startDate: "",
     endDate: "",
-    status: "Active" as "Active" | "Planned" | "Completed",
+    status: "Active" as "Active" | "Planned" | "Completed" | "Archived",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});

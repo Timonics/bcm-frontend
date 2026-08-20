@@ -1,118 +1,95 @@
 /**
- * Raw member as returned by GET /members
+ * member-api.types.ts
+ *
+ * Raw shapes from the live BCM backend (MemberResponseDto, etc.).
+ * Source: docs/api/openapi.json (snapshotted from http://109.123.252.164:3009/api-json).
+ *
+ * The UI-facing shapes live in src/types/members.types.ts and are derived.
  */
 
-export interface AcademicRecord {
-  institution: string;
-  courseProgram: string;
-  qualification: string;
-  startDate: string;
-  endDate: string;
-}
-
-export interface ApiBand {
-  id?: string;
+// ─── Band / Unit nested refs inside MemberResponseDto ─────────────────────────
+export interface ApiBandRef {
+  id: string;
   name: string;
-  description?: string;
+  [k: string]: unknown;
 }
 
-export interface ApiUnit {
-  id?: string;
+export interface ApiUnitRef {
+  id: string;
   name: string;
-  description?: string;
+  [k: string]: unknown;
 }
 
-export interface ApiBandMembership {
-  id?: string;
-  band: ApiBand;
-  startDate?: string;
-  endDate?: string;
-  isActive?: boolean;
-}
-
-export interface ApiUnitMembership {
-  id?: string;
-  unit: ApiUnit;
-  startDate?: string;
-  endDate?: string;
-  isActive?: boolean;
-}
-
-export interface ApiClassBatch {
-  id?: string;
-  name: string;
-}
-
-export interface ApiClassEnrollment {
-  id?: string;
-  classBatch?: ApiClassBatch;
-  startDate?: string;
-  endDate?: string;
-}
-
+// ─── Single member response (MemberResponseDto) ───────────────────────────────
 export interface ApiMember {
-  id?: string;                     // may not be in single member response
-  memberCode: string;
+  id: string;
+  memberCode?: string;
   firstName: string;
   middleName?: string;
   surname: string;
-  email: string;
-  phone: string;
-  gender: "male" | "female";
-  dob: string;                     // YYYY-MM-DD
-  maritalStatus: string;
-  stateOfOrigin: string;
-  country: string;
-  residentialState: string;
-  city: string;
-  lga: string;
-  occupation: string;
-  addressLine: string;
-  membershipPath: string;
-  baptismStatus: string;           // e.g., "baptized", "not baptized"
-  bandId?: string;
-  unitIds?: string[];
-  enrollPreYouth: boolean;
-  enrollBaptismal: boolean;
-  enrollETS: boolean;
-  classBatchIds?: string[];
+  email?: string;
+  phone?: string;
+  gender: string; // "male" | "female" (not enforced by backend)
+  age?: number;
+  dob?: string; // ISO date-time
+  maritalStatus?: string;
+  stateOfOrigin?: string;
+  country?: string;
+  residentialState?: string;
+  city?: string;
+  lga?: string;
+  occupation?: string;
+  addressLine?: string;
+  membershipPath?: string;
+  suspensionStatus?: string; // "active" | "suspended" | "overgrown"
+  band?: ApiBandRef | null;
+  units?: ApiUnitRef[];
   academics?: AcademicRecord[];
-  bandMemberships?: ApiBandMembership[];
-  unitMemberships?: ApiUnitMembership[];
-  classEnrollments?: ApiClassEnrollment[];
+  // Optional fields the existing UI consumed. The live backend's
+  // MemberResponseDto does not document these, but they may be present
+  // in the response. Optional so detail page is resilient to gaps.
+  baptismStatus?: string;
+  enrollPreYouth?: boolean;
+  enrollETS?: boolean;
+  enrollBaptismal?: boolean;
   placeOfWork?: string;
   officeAddress?: string;
-  suspensionStatus?: "active" | "suspended";
+  classBatchIds?: string[];
   createdAt?: string;
   updatedAt?: string;
 }
-/**
- * Paginated response from GET /members
- */
-export interface MembersApiResponse {
-  data: ApiMember[];
-  total: number;
-  page: string;          // API returns as string
-  limit: string;
-  totalPages: number;
+
+export interface AcademicRecord {
+  institution: string;
+  courseProgram?: string;
+  qualification?: string;
+  startDate?: string;
+  endDate?: string;
 }
+
+/**
+ * GET /members returns a plain array — NOT a paginated envelope.
+ * The backend filters via query params (search, gender, bandId, unitId, classBatchId, status, limit, page)
+ * but does not return total/page metadata in the response.
+ */
+export type MembersListResponse = ApiMember[];
 
 /**
  * Query parameters for GET /members
  */
 export interface MembersQueryParams {
   search?: string;
-  gender?: string;
+  gender?: "male" | "female";
   bandId?: string;
   unitId?: string;
   classBatchId?: string;
-  status?: string;       // suspensionStatus? Confirm with backend
+  status?: "active" | "suspended" | "overgrown";
   limit?: number;
   page?: number;
 }
 
 /**
- * Stats from GET /members/overview
+ * Stats from GET /members/overview (MemberOverviewDto)
  */
 export interface MemberStatsResponse {
   totalMembers: number;
@@ -122,47 +99,40 @@ export interface MemberStatsResponse {
 }
 
 /**
- * Payload for POST /members (create)
- * Matches the API example exactly.
+ * Payload for POST /members (CreateMemberDto)
+ * Only firstName, surname, and gender are required per the Swagger spec.
  */
 export interface CreateMemberPayload {
-  memberCode: string;
+  memberCode?: string;
   firstName: string;
   middleName?: string;
   surname: string;
-  email: string;
-  phone: string;
-  gender: "male" | "female";
-  dob: string;               // YYYY-MM-DD
-  maritalStatus: string;
-  stateOfOrigin: string;
-  country: string;
-  residentialState: string;
-  city: string;
-  lga: string;
-  occupation: string;
-  addressLine: string;
-  membershipPath: string;
-  baptismStatus: string;
+  email?: string;
+  phone?: string;
+  gender: string;
+  dob?: string;
+  maritalStatus?: string;
+  stateOfOrigin?: string;
+  country?: string;
+  residentialState?: string;
+  city?: string;
+  lga?: string;
+  occupation?: string;
+  addressLine?: string;
+  membershipPath?: string;
+  baptismStatus?: string;
   bandId?: string;
   unitIds?: string[];
   enrollPreYouth?: boolean;
   enrollBaptismal?: boolean;
   enrollETS?: boolean;
   classBatchIds?: string[];
-  academics?: Array<{
-    institution: string;
-    courseProgram: string;
-    qualification: string;
-    startDate: string;
-    endDate: string;
-  }>;
+  academics?: AcademicRecord[];
   placeOfWork?: string;
   officeAddress?: string;
 }
 
 /**
- * Payload for PATCH /members/{id}
- * All fields optional.
+ * Payload for PATCH /members/{id} (UpdateMemberDto) — all fields optional.
  */
 export type UpdateMemberPayload = Partial<CreateMemberPayload>;

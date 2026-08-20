@@ -19,7 +19,7 @@ export type ProjectType =
   | "Construction"
   | "Outreach";
 
-export type ProjectStatus = "Active" | "Completed" | "Planned";
+export type ProjectStatus = "Active" | "Completed" | "Planned" | "Archived";
 
 export type LeadershipRole = "Chairperson" | "Secretary" | "Coordinator";
 export type LeadershipStatus = "Active" | "Expiring Soon" | "Expired";
@@ -49,6 +49,8 @@ export interface Project {
   description?: string;
   progress?: number;
   completedDate?: string;
+  leadershipCount?: number;
+  leadershipAlerts?: number;
 }
 
 export interface ProjectFilters {

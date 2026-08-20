@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MemberService } from "@/services/members.service";
-import type { CreateMemberPayload } from "@/types/member-api.types";
+import { calculateAge, formStateToPayload } from "@/lib/memberFormMapping";
 import type {
   AddMemberFormState,
   BioDataForm,
@@ -76,33 +76,6 @@ const DEFAULT_FORM_STATE: AddMemberFormState = {
 };
 
 /**
- * calculateAge
- * Derives age in years from a date string (yyyy-mm-dd).
- * Returns empty string if date is invalid or incomplete.
- */
-function calculateAge(dateOfBirth: string): string {
-  if (!dateOfBirth) return "";
-
-  try {
-    const dob = new Date(dateOfBirth);
-    if (isNaN(dob.getTime())) return "";
-
-    const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const monthDiff = today.getMonth() - dob.getMonth();
-
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-      age--;
-    }
-
-    if (age < 0 || age > 120) return "";
-    return String(age);
-  } catch {
-    return "";
-  }
-}
-
-/**
  * getStoredForm
  * Reads persisted form state from sessionStorage.
  * Falls back to DEFAULT_FORM_STATE if nothing stored.
@@ -135,57 +108,6 @@ function getStoredStep(): StepNumber {
     /** Ignore errors */
   }
   return 1;
-}
-
-/**
- * Helper: Convert UI form state to API payload (CreateMemberPayload)
- */
-function formStateToPayload(formData: AddMemberFormState): CreateMemberPayload {
-  // Map member status strings to API flags
-  const memberStatus = formData.step2.memberStatus;
-  const enrollPreYouth = memberStatus.includes("Pre Youth");
-  const enrollBaptismal = memberStatus.includes("Baptized");
-  const enrollETS = memberStatus.includes("ETS");
-
-  return {
-    memberCode: "", // Backend will generate
-    firstName: formData.step1.firstName,
-    middleName: formData.step1.middleName || undefined,
-    surname: formData.step1.surname,
-    email: formData.step1.email,
-    phone: formData.step1.phone,
-    gender: formData.step1.gender.toLowerCase() as "male" | "female",
-    dob: formData.step1.dateOfBirth,
-    maritalStatus: formData.step1.maritalStatus.toLowerCase(),
-    stateOfOrigin: formData.step1.stateOfOrigin,
-    country: formData.step1.country,
-    residentialState: formData.step1.residentialState,
-    city: formData.step1.city,
-    lga: formData.step1.lga,
-    occupation: "", // Not in UI yet – can be added later
-    addressLine: formData.step1.address,
-    membershipPath: formData.step2.membershipPath.toLowerCase(),
-    baptismStatus: formData.step2.baptismStatus.toLowerCase(),
-    bandId: undefined, // Map from presentBand when band API is ready
-    unitIds: [], // Map from units when unit API is ready
-    enrollPreYouth,
-    enrollBaptismal,
-    enrollETS,
-    classBatchIds: [], // Not in UI yet
-    academics: formData.step3.institution
-      ? [
-          {
-            institution: formData.step3.institution,
-            courseProgram: formData.step3.course,
-            qualification: formData.step3.qualification,
-            startDate: formData.step3.eduStartDate,
-            endDate: formData.step3.eduEndDate,
-          },
-        ]
-      : [],
-    placeOfWork: formData.step3.placeOfWork || undefined,
-    officeAddress: formData.step3.officeAddress || undefined,
-  };
 }
 
 export function useAddMember() {
@@ -334,7 +256,6 @@ export function useAddMember() {
       router.push("/dashboard/members");
     },
     onError: (error: any) => {
-      console.error("Submit error:", error);
       toast.error(error?.message || "Failed to create member");
     },
   });

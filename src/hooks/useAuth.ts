@@ -3,37 +3,26 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Cookies from "js-cookie";
 import { AuthService } from "@/services/auth.service";
 import type {
   LoginCredentials,
   VerifyOtpPayload,
-  User,
 } from "@/types/auth.types";
-import { useState } from "react";
+import { useAuthStore } from "@/stores/auth.store";
 
-// Synchronously read from localStorage on initial render
-const getStoredUser = (): User | null => {
-  if (typeof window === "undefined") return null;
-  const stored = localStorage.getItem("auth_user");
-  if (!stored) return null;
-  try {
-    return JSON.parse(stored);
-  } catch {
-    return null;
-  }
-};
+const SESSION_COOKIE = "bcm_access_token"; // must match the cookie name in src/proxy.ts
 
 export function useAuth() {
   const queryClient = useQueryClient();
   const router = useRouter();
-
-  // No useEffect – sync initialisation prevents redirect race
-  const [user, setUser] = useState<User | null>(getStoredUser);
-  const [isLoadingUser] = useState(false);
+  const user = useAuthStore((s) => s.user);
+  const setUser = useAuthStore((s) => s.setUser);
+  const clearUser = useAuthStore((s) => s.clearUser);
 
   const isAuthenticated = !!user;
 
-  // Login mutation
+  // Login mutation — sends creds, backend emails OTP, frontend redirects to verify
   const {
     mutate: login,
     isPending: isLoggingIn,
@@ -42,7 +31,7 @@ export function useAuth() {
     mutationFn: (credentials: LoginCredentials) =>
       AuthService.adminLogin(credentials),
     onSuccess: (_, variables) => {
-      toast.success("Verification code sent");
+      toast.success("Verification code sent to your email");
       sessionStorage.setItem("otpEmail", variables.email);
       sessionStorage.setItem("otpRole", variables.role);
       router.push("/verify-otp");
@@ -50,28 +39,25 @@ export function useAuth() {
     onError: (error: any) => toast.error(error?.message || "Login failed"),
   });
 
-  // Verify OTP mutation
+  // Verify OTP — server returns the user, sets the session cookie
   const {
     mutate: verifyOtp,
     isPending: isVerifyingOtp,
     error: verifyOtpError,
   } = useMutation({
     mutationFn: (payload: VerifyOtpPayload) => AuthService.verifyOtp(payload),
-    onSuccess: (response) => {
-      const userData = response.data;
-      if (userData) {
-        setUser(userData);
-        localStorage.setItem("auth_user", JSON.stringify(userData));
-        const adminName = userData.fullName || userData.firstName || "Admin";
-        localStorage.setItem("adminName", adminName);
-        queryClient.setQueryData(["auth", "user"], userData);
-      }
+    onSuccess: (authUser) => {
+      setUser(authUser);
+      // Mark the session in a presence cookie so the api.ts / 401-handler
+      // can distinguish authenticated users from guests without reading JS state.
+      // The actual auth is the backend's httpOnly cookie which we never touch.
+      Cookies.set(SESSION_COOKIE, "1", { expires: 7, sameSite: "lax" });
+      queryClient.setQueryData(["auth", "user"], authUser);
       toast.success("Logged in");
       sessionStorage.removeItem("otpEmail");
       sessionStorage.removeItem("otpRole");
-
-      // ✅ Wait for the cookie to be ready (150ms is usually enough)
-      setTimeout(() => router.push("/welcome?fresh_login=1"), 100);
+      // Give the browser a tick to apply the Set-Cookie from the response.
+      router.push("/welcome?fresh_login=1");
     },
     onError: (error: any) => toast.error(error?.message || "Invalid OTP"),
   });
@@ -80,24 +66,28 @@ export function useAuth() {
   const {
     mutate: logout,
     isPending: isLoggingOut,
-    error: logoutError,
   } = useMutation({
     mutationFn: () => AuthService.logout(),
     onSuccess: () => {
-      setUser(null);
-      localStorage.removeItem("auth_user");
-      localStorage.removeItem("adminName");
+      clearUser();
+      Cookies.remove(SESSION_COOKIE);
       queryClient.clear();
       toast.success("Logged out");
       router.push("/login");
     },
-    onError: () => toast.error("Logout failed"),
+    onError: () => {
+      // Even if the backend call fails, clear local state so the user is signed out.
+      clearUser();
+      Cookies.remove(SESSION_COOKIE);
+      queryClient.clear();
+      router.push("/login");
+    },
   });
 
   return {
     user,
     isAuthenticated,
-    isLoadingUser,
+    isLoadingUser: false,
     login,
     isLoggingIn,
     loginError,
@@ -106,6 +96,5 @@ export function useAuth() {
     verifyOtpError,
     logout,
     isLoggingOut,
-    logoutError,
   };
 }

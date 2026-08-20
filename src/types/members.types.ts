@@ -1,19 +1,84 @@
 /**
- * member.types.ts
+ * members.types.ts
  *
- * All TypeScript types and interfaces for the Members module.
- * Used across components, hooks, services, and mock data.
- * When backend is ready, these types should match the API response shape.
+ * UI-side types for the Members module.
+ *
+ * The MembersFilter dropdowns (band, unit, class) are populated from
+ * the live backend (`/bands`, `/units`, `/classes/.../batches`) — so they
+ * carry the real backend UUID and a display label. The remaining filters
+ * (gender, status) are static enums.
  */
 
-/**
- * Gender options for a church member.
- */
 export type Gender = "Male" | "Female";
 
+export type MemberStatus =
+  | "Active"
+  | "Suspended"
+  | "Baptism"
+  | "Pre Youth"
+  | "ETS"
+  | "Overgrown Band";
+
 /**
- * Band a member belongs to.
+ * Filter option used for dropdowns whose values come from the backend
+ * (bands, units, classes). The `id` is sent to the API as a query
+ * param; the `label` is shown to the user.
  */
+export interface NamedFilterOption {
+  id: string;
+  label: string;
+}
+
+export interface Member {
+  /** Backend member UUID */
+  id: string;
+  /** Member code from API (e.g. BCM1001) */
+  memberCode: string;
+  /** Full name */
+  name: string;
+  gender: Gender;
+  age: number;
+  /** Resolved band label (display only — backend stores bandId) */
+  band: string;
+  /** Unit display names */
+  units: string[];
+  statuses: MemberStatus[];
+  memberClass: string;
+  /** "none" means no flag indicator */
+  flag: "birthday" | "warning" | "suspended" | "none";
+  initials: string;
+  avatarColor: string;
+}
+
+export interface MemberFilters {
+  search: string;
+  gender: Gender | "";
+  /** bandId for the API */
+  bandId: string;
+  /** unitId for the API */
+  unitId: string;
+  /** classBatchId for the API */
+  classBatchId: string;
+  status: MemberStatus | "";
+}
+
+export interface PaginationState {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+}
+
+/* ─── Legacy compatibility aliases ──────────────────────────────────────────
+ *
+ * The mock data file (data/members.mock.ts) and a few historical
+ * components still import a few of the original enum names. We re-export
+ * them here so they keep working — they map to the same string values
+ * the backend now uses. Once the legacy modules are migrated they can
+ * be deleted.
+ */
+
+export type FlagType = "birthday" | "warning" | "suspended" | "none";
+
 export type Band =
   | "Choir Band"
   | "Youth Band"
@@ -21,10 +86,6 @@ export type Band =
   | "Men's Band"
   | "Women's Band";
 
-/**
- * Units/departments a member is involved in.
- * A member can belong to multiple units.
- */
 export type Unit =
   | "Music Ministry"
   | "Media Team"
@@ -38,105 +99,8 @@ export type Unit =
   | "Sound"
   | "Counseling";
 
-/**
- * Membership status of a member.
- * A member can have multiple status tags.
- */
-export type MemberStatus =
-  | "Active"
-  | "Suspended"
-  | "Baptism"
-  | "Pre Youth"
-  | "ETS"
-  | "Overgrown Band";
-
-/**
- * Class/spiritual level a member is in.
- */
 export type MemberClass =
   | "Foundation"
   | "Leadership"
   | "Discipleship"
   | "Evangelism";
-
-/**
- * Flag type — indicates a special condition on a member's record.
- * Used to show colored icon indicators in the Flags column.
- */
-export type FlagType =
-  | "birthday"    // Clock icon — birthday soon
-  | "warning"     // Warning triangle — needs attention
-  | "suspended"   // Red circle — suspended member
-  | "none";       // No flag
-
-/**
- * Member
- * Core data shape for a single church member.
- * This is what the API will return per member.
- *
- * TODO: Replace mock data with real API response
- * when backend is ready.
- */
-export interface Member {
-  /** Unique member ID e.g. "BCM1001" */
-  id: string;
-  /** Member code from API, can be same as ID or different */
-  memberCode: string;
-  /** Full name of the member */
-  name: string;
-  /** Member's gender */
-  gender: Gender;
-  /** Member's age in years */
-  age: number;
-  /** Band the member belongs to */
-  band: Band;
-  /** Units/departments the member is part of */
-  units: Unit[];
-  /** Status tags — can have multiple */
-  statuses: MemberStatus[];
-  /** Class/spiritual level */
-  memberClass: MemberClass;
-  /** Flag indicator for special conditions */
-  flag: FlagType;
-  /** Member's initials — derived from name for avatar */
-  initials: string;
-  /** Avatar background color — assigned per member */
-  avatarColor: string;
-}
-
-/**
- * MemberFilters
- * Shape of the active filters applied to the members list.
- * Empty string means "all" / no filter applied.
- */
-export interface MemberFilters {
-  search: string;
-  gender: Gender | "";
-  band: Band | "";
-  unit: Unit | "";
-  memberClass: MemberClass | "";
-  status: MemberStatus | "";
-}
-
-/**
- * PaginationState
- * Tracks current page and page size for the members table.
- */
-export interface PaginationState {
-  currentPage: number;
-  pageSize: number;
-  totalItems: number;
-}
-
-/**
- * MembersApiResponse
- * Shape of what the real API will return.
- * TODO: Wire up when backend endpoint is ready.
- * Endpoint: GET /api/members
- */
-export interface MembersApiResponse {
-  data: Member[];
-  total: number;
-  page: number;
-  pageSize: number;
-}

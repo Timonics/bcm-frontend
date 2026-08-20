@@ -376,7 +376,7 @@ export default function HomePage() {
                   className={styles.ctaRow}
                 >
                   <button
-                    onClick={() => router.push("/auth/login")}
+                    onClick={() => router.push("/login")}
                     className={styles.btnPrimary}
                   >
                     Get Started

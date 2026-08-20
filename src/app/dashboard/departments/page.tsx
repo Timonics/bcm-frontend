@@ -1,381 +1,413 @@
 "use client";
 
+/**
+ * page.tsx — Department Management (list)
+ *
+ * Grid + list views of all departments.
+ * Per-card actions:
+ *  - View   → /dashboard/departments/{id}
+ *  - Edit   → opens DepartmentFormModal (live PATCH)
+ *  - Delete → opens ConfirmDialog (superadmin only)
+ */
+
+import { useState } from "react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
 import {
-  BadgeAlert,
   Briefcase,
-  Check,
-  Eye,
-  Filter,
+  Search,
+  Plus,
+  Users,
   Grid3x3,
   List,
-  Minus,
-  Search,
+  Eye,
   SquarePen,
-  TrendingDown,
-  TrendingUp,
-  Users,
-  UserPlus,
+  Archive,
+  AlertTriangle,
+  CheckCircle,
 } from "lucide-react";
-import CreateDepartmentModal from "@/components/dashboard/departments/CreateDepartmentModal";
-import styles from "@/styles/departments.module.css";
+import { useQuery } from "@tanstack/react-query";
+import { useDepartments } from "@/hooks/useDepartments";
+import { DepartmentsService } from "@/services/departments.service";
+import type {
+  DepartmentDetailResponseDto,
+  DepartmentOverviewResponseDto,
+} from "@/types/departments-api.types";
+import DepartmentFormModal from "@/components/dashboard/departments/DepartmentFormModal";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import { queryKeys } from "@/lib/query-keys";
 
-type DepartmentCategory = "Administrative" | "Ministry" | "Support" | "Outreach";
-type DepartmentStatus = "Active" | "Inactive";
-
-interface DepartmentCard {
-  id: string;
-  name: string;
-  headOfDepartment: string;
-  description: string;
-  category: DepartmentCategory;
-  status: DepartmentStatus;
-  totalMembers: number;
-  activeMembers: number;
-  unitsCount: number;
-  leadershipAlerts: number;
-  trend: "up" | "down" | "stable";
-}
-
-interface StatCard {
-  label: string;
-  value: number;
-  icon: typeof Briefcase;
-  iconTone: "blue" | "green" | "orange" | "purple";
-}
-
-const DEPARTMENTS: DepartmentCard[] = [
-  {
-    id: "children",
-    name: "Children's Department",
-    headOfDepartment: "Sister Grace Thompson",
-    description: "Ministry to children from ages 0-12",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 156,
-    activeMembers: 142,
-    unitsCount: 5,
-    leadershipAlerts: 2,
-    trend: "up",
-  },
-  {
-    id: "youth",
-    name: "Youth Department",
-    headOfDepartment: "Brother Michael Johnson",
-    description: "Ministry to teenagers and young adults",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 234,
-    activeMembers: 218,
-    unitsCount: 7,
-    leadershipAlerts: 0,
-    trend: "up",
-  },
-  {
-    id: "adult",
-    name: "Adult Department",
-    headOfDepartment: "Brother David Williams",
-    description: "Ministry to adult members",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 412,
-    activeMembers: 389,
-    unitsCount: 10,
-    leadershipAlerts: 1,
-    trend: "stable",
-  },
-  {
-    id: "administration",
-    name: "Administration Department",
-    headOfDepartment: "Sister Patricia Brown",
-    description: "Church administrative functions",
-    category: "Administrative",
-    status: "Active",
-    totalMembers: 45,
-    activeMembers: 43,
-    unitsCount: 4,
-    leadershipAlerts: 0,
-    trend: "stable",
-  },
-  {
-    id: "music",
-    name: "Music Department",
-    headOfDepartment: "Brother James Wilson",
-    description: "All music and worship ministries",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 89,
-    activeMembers: 82,
-    unitsCount: 6,
-    leadershipAlerts: 3,
-    trend: "up",
-  },
-  {
-    id: "outreach",
-    name: "Outreach Department",
-    headOfDepartment: "Sister Mary Davis",
-    description: "Evangelism and community outreach",
-    category: "Outreach",
-    status: "Active",
-    totalMembers: 67,
-    activeMembers: 61,
-    unitsCount: 5,
-    leadershipAlerts: 1,
-    trend: "down",
-  },
-];
-
-const CATEGORY_STYLES: Record<DepartmentCategory, string> = {
-  Administrative: styles.categoryAdmin,
-  Ministry: styles.categoryMinistry,
-  Support: styles.categorySupport,
-  Outreach: styles.categoryOutreach,
+const categoryClass: Record<string, string> = {
+  Ministry: "bg-blue-50 text-blue-700 border-blue-200",
+  Administrative: "bg-purple-50 text-purple-700 border-purple-200",
+  Support: "bg-amber-50 text-amber-700 border-amber-200",
+  Outreach: "bg-green-50 text-green-700 border-green-200",
 };
 
+const statusClass = {
+  active: "bg-green-50 text-green-700 border-green-200",
+  archived: "bg-slate-50 text-slate-600 border-slate-200",
+} as const;
+
 export default function DepartmentsPage() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const {
+    departments,
+    stats,
+    isLoading,
+    filters,
+    setFilters,
+    clearFilters,
+    activeFilterCount,
+    deleteDepartment,
+    isDeleting,
+  } = useDepartments();
+
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedDepartmentForEdit, setSelectedDepartmentForEdit] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] =
+    useState<DepartmentOverviewResponseDto | null>(null);
 
-  const statCards: StatCard[] = useMemo(
-    () => [
-      { label: "Total Departments", value: DEPARTMENTS.length, icon: Briefcase, iconTone: "blue" },
-      {
-        label: "Total Members",
-        value: DEPARTMENTS.reduce((sum, dept) => sum + dept.totalMembers, 0),
-        icon: Users,
-        iconTone: "green",
-      },
-      {
-        label: "Leadership Alerts",
-        value: DEPARTMENTS.reduce((sum, dept) => sum + dept.leadershipAlerts, 0),
-        icon: BadgeAlert,
-        iconTone: "orange",
-      },
-      {
-        label: "Active Departments",
-        value: DEPARTMENTS.filter((dept) => dept.status === "Active").length,
-        icon: Check,
-        iconTone: "purple",
-      },
-    ],
-    []
-  );
-
-  const filteredDepartments = useMemo(() => {
-    const normalized = searchTerm.trim().toLowerCase();
-
-    if (!normalized) return DEPARTMENTS;
-
-    return DEPARTMENTS.filter((dept) => {
-      return [dept.name, dept.headOfDepartment, dept.description, dept.category]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized);
-    });
-  }, [searchTerm]);
-
-  const handleSaveDepartment = (data: any) => {
-    console.log("New department saved:", data);
-    // TODO: Send to API when backend is ready
-  };
+  const editingDetail = useQuery<DepartmentDetailResponseDto | null>({
+    queryKey: editingId
+      ? queryKeys.departments.detail(editingId)
+      : ["departments", "noop"],
+    queryFn: () =>
+      editingId
+        ? DepartmentsService.getDepartmentById(editingId)
+        : Promise.resolve(null),
+    enabled: !!editingId,
+  });
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headerRow}>
-        <div className={styles.headerCopy}>
-          <h1 className={styles.pageTitle}>Department Management</h1>
-          <p className={styles.pageSubtitle}>Manage all church departments and their operations</p>
+    <div className="space-y-6 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-[#222B45] flex items-center gap-2">
+            <Briefcase className="w-6 h-6 text-primary" />
+            Department Management
+          </h1>
+          <p className="text-sm text-[#8F9BB3] mt-1">
+            Manage all church departments and their operations
+          </p>
         </div>
-
         <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={() => setCreateOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90"
         >
-          <UserPlus width={18} height={18} />
-          Add Department
+          <Plus className="w-4 h-4" />
+          New Department
         </button>
       </div>
 
-      <section className={styles.statsGrid} aria-label="Department summary stats">
-        {statCards.map((stat) => {
-          const Icon = stat.icon;
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <Briefcase className="w-5 h-5 text-primary mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Total Departments</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.totalDepartments}
+          </p>
+        </article>
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <CheckCircle className="w-5 h-5 text-green-600 mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Active</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.activeDepartments}
+          </p>
+        </article>
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <Grid3x3 className="w-5 h-5 text-blue-600 mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Total Units</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.totalUnits}
+          </p>
+        </article>
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <AlertTriangle className="w-5 h-5 text-orange-600 mb-2" />
+          <p className="text-xs text-[#8F9BB3]">With Alerts</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.withAlerts}
+          </p>
+        </article>
+      </div>
 
-          return (
-            <article key={stat.label} className={styles.statCard}>
-              <div className={styles.statMeta}>
-                <p className={styles.statLabel}>{stat.label}</p>
-                <p className={styles.statValue}>{stat.value}</p>
-              </div>
-              <div className={`${styles.statIconBox} ${styles[`statIcon${stat.iconTone}`]}`}>
-                <Icon width={24} height={24} />
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className={styles.toolbar} aria-label="Departments search and filters">
-        <label className={styles.searchWrap}>
-          <Search className={styles.searchIcon} width={18} height={18} aria-hidden="true" />
+      <div className="bg-white rounded-xl border border-[#EDF1F7] p-4 flex flex-wrap items-center gap-3">
+        <label className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8F9BB3]" />
           <input
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            className={styles.searchInput}
-            placeholder="Search departments or heads..."
-            aria-label="Search departments or heads"
+            value={filters.search}
+            onChange={(e) =>
+              setFilters({ ...filters, search: e.target.value })
+            }
+            placeholder="Search departments..."
+            className="w-full pl-10 pr-3 py-2 border border-[#EDF1F7] rounded-lg"
           />
         </label>
-
-        <div className={styles.viewToggle} role="group" aria-label="View mode">
+        <select
+          value={filters.status}
+          onChange={(e) =>
+            setFilters({ ...filters, status: e.target.value as any })
+          }
+          className="px-3 py-2 border border-[#EDF1F7] rounded-lg"
+        >
+          <option value="all">All status</option>
+          <option value="active">Active</option>
+          <option value="archived">Archived</option>
+        </select>
+        <select
+          value={filters.category}
+          onChange={(e) =>
+            setFilters({ ...filters, category: e.target.value as any })
+          }
+          className="px-3 py-2 border border-[#EDF1F7] rounded-lg"
+        >
+          <option value="all">All categories</option>
+          <option value="Ministry">Ministry</option>
+          <option value="Administrative">Administrative</option>
+          <option value="Support">Support</option>
+          <option value="Outreach">Outreach</option>
+        </select>
+        {activeFilterCount > 0 && (
           <button
-            type="button"
-            className={`${styles.viewButton} ${viewMode === "grid" ? styles.viewButtonActive : ""}`}
-            aria-pressed={viewMode === "grid"}
+            onClick={clearFilters}
+            className="px-3 py-2 text-sm text-[#8F9BB3] hover:text-[#222B45]"
+          >
+            Clear ({activeFilterCount})
+          </button>
+        )}
+        <div className="flex gap-1 ml-auto">
+          <button
             onClick={() => setViewMode("grid")}
             aria-label="Grid view"
+            className={`p-2 rounded ${viewMode === "grid" ? "bg-primary text-white" : "text-[#8F9BB3]"}`}
           >
-            <Grid3x3 width={18} height={18} />
+            <Grid3x3 className="w-4 h-4" />
           </button>
           <button
-            type="button"
-            className={`${styles.viewButton} ${viewMode === "list" ? styles.viewButtonActive : ""}`}
-            aria-pressed={viewMode === "list"}
             onClick={() => setViewMode("list")}
             aria-label="List view"
+            className={`p-2 rounded ${viewMode === "list" ? "bg-primary text-white" : "text-[#8F9BB3]"}`}
           >
-            <List width={18} height={18} />
+            <List className="w-4 h-4" />
           </button>
         </div>
+      </div>
 
-        <button type="button" className={styles.filterButton}>
-          <Filter width={18} height={18} />
-          Filters
-        </button>
-      </section>
+      {isLoading && (
+        <div className="text-center py-12 text-[#8F9BB3]">
+          Loading departments...
+        </div>
+      )}
 
-      <section
-        className={`${styles.cardsGrid} ${viewMode === "list" ? styles.cardsGridList : ""}`}
-        aria-label="Departments list"
-      >
-        {filteredDepartments.map((dept) => {
-          const cardClasses = [styles.unitCard, viewMode === "list" ? styles.unitCardList : ""]
-            .filter(Boolean)
-            .join(" ");
+      {!isLoading && departments.length === 0 && (
+        <div className="text-center py-12 bg-white rounded-xl border border-[#EDF1F7]">
+          <Briefcase className="w-12 h-12 text-[#8F9BB3] mx-auto mb-3" />
+          <p className="text-[222B45] font-medium">No departments found</p>
+          <p className="text-sm text-[#8F9BB3] mt-1">
+            {activeFilterCount > 0
+              ? "Try clearing filters"
+              : "Create your first department to get started"}
+          </p>
+        </div>
+      )}
 
-          return (
-            <article key={dept.id} className={cardClasses}>
-              <div className={styles.cardTop}>
-                <div className={styles.cardIdentity}>
-                  <div className={styles.cardIconBox}>
-                    <Briefcase width={22} height={22} />
+      {!isLoading && viewMode === "grid" && departments.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {departments.map((d) => (
+            <article
+              key={d.id}
+              className="bg-white rounded-xl border border-[#EDF1F7] p-5 hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Briefcase className="w-5 h-5 text-primary" />
                   </div>
-
-                  <div className={styles.cardHeadingBlock}>
-                    <h2 className={styles.cardTitle}>{dept.name}</h2>
-                    <p className={styles.cardCoordinator}>{dept.headOfDepartment}</p>
+                  <div>
+                    <h3 className="font-semibold text-[#222B45]">{d.name}</h3>
                   </div>
                 </div>
-
-                <div className={styles.cardTrend} aria-hidden="true">
-                  {dept.trend === "up" && <TrendingUp width={18} height={18} />}
-                  {dept.trend === "down" && <TrendingDown width={18} height={18} />}
-                  {dept.trend === "stable" && <Minus width={18} height={18} className={styles.mutedIcon} />}
-                </div>
-              </div>
-
-              <p className={styles.cardDescription}>{dept.description}</p>
-
-              <div className={styles.badgeRow}>
-                <span className={`${styles.badge} ${CATEGORY_STYLES[dept.category]}`}>
-                  {dept.category}
-                </span>
-                <span className={`${styles.badge} ${styles.statusBadge}`}>{dept.status}</span>
-                <span className={styles.badge}>{dept.unitsCount} units</span>
-              </div>
-
-              <div className={styles.membersRow}>
-                <div className={styles.memberBlock}>
-                  <span className={styles.metricLabel}>Members</span>
-                  <span className={styles.metricSubLabel}>{dept.activeMembers} active</span>
-                </div>
-                <div className={styles.memberTotals}>
-                  <strong>{dept.totalMembers} total</strong>
-                  <span>{dept.totalMembers - dept.activeMembers} inactive</span>
-                </div>
-              </div>
-
-              <div
-                className={`${styles.alertBox} ${
-                  dept.leadershipAlerts === 0 ? styles.alertSuccess : styles.alertWarning
-                }`}
-              >
-                {dept.leadershipAlerts === 0 ? (
-                  <Check width={16} height={16} />
-                ) : (
-                  <BadgeAlert width={16} height={16} />
-                )}
-                <span>
-                  {dept.leadershipAlerts === 0
-                    ? "All leadership positions current"
-                    : `${dept.leadershipAlerts} leadership position${dept.leadershipAlerts > 1 ? "s" : ""} need attention`}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${
+                    categoryClass[d.category] ||
+                    "bg-slate-50 text-slate-600 border-slate-200"
+                  }`}
+                >
+                  {d.category}
                 </span>
               </div>
 
-              <div className={styles.actionsRow}>
-                <Link href={`/dashboard/departments/${dept.id}`} className={styles.actionButton}>
-                  <Eye width={16} height={16} />
+              {d.description && (
+                <p className="text-sm text-[#8F9BB3] mt-3 line-clamp-2">
+                  {d.description}
+                </p>
+              )}
+
+              <div className="grid grid-cols-2 gap-2 mt-4 text-center">
+                <div className="bg-[#F7F9FC] rounded-lg p-2">
+                  <p className="text-xs text-[#8F9BB3]">Members</p>
+                  <p className="text-lg font-semibold">{d.totalMembers}</p>
+                </div>
+                <div className="bg-[#F7F9FC] rounded-lg p-2">
+                  <p className="text-xs text-[#8F9BB3]">Units</p>
+                  <p className="text-lg font-semibold">{d.unitsCount}</p>
+                </div>
+              </div>
+
+              {d.headOfDepartment && (
+                <p className="text-xs text-[#8F9BB3] mt-3">
+                  Head: <span className="font-medium">{d.headOfDepartment}</span>
+                </p>
+              )}
+
+              <div className="flex items-center gap-2 mt-4">
+                <Link
+                  href={`/dashboard/departments/${d.id}`}
+                  className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 text-sm border border-[#EDF1F7] rounded-lg hover:bg-[#F7F9FC]"
+                >
+                  <Eye className="w-4 h-4" />
                   View
                 </Link>
                 <button
                   type="button"
-                  className={styles.actionButton}
-                  onClick={() => {
-                    setSelectedDepartmentForEdit(dept.id);
-                    setIsCreateModalOpen(true);
-                  }}
+                  onClick={() => setEditingId(d.id)}
+                  className="px-3 py-2 text-sm border border-[#EDF1F7] rounded-lg hover:bg-[#F7F9FC] inline-flex items-center gap-1"
+                  aria-label={`Edit ${d.name}`}
                 >
-                  <SquarePen width={16} height={16} />
-                  Edit
+                  <SquarePen className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(d)}
+                  className="px-3 py-2 text-sm border border-red-200 text-red-600 rounded-lg hover:bg-red-50 inline-flex items-center gap-1"
+                  aria-label={`Delete ${d.name}`}
+                >
+                  <Archive className="w-4 h-4" />
                 </button>
               </div>
             </article>
-          );
-        })}
-      </section>
-
-      {filteredDepartments.length === 0 && (
-        <div className={styles.emptyState}>
-          <p className={styles.emptyTitle}>No departments found</p>
-          <p className={styles.emptyText}>Try a different search term or clear the current query.</p>
+          ))}
         </div>
       )}
 
-      <CreateDepartmentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          setSelectedDepartmentForEdit(null);
+      {!isLoading && viewMode === "list" && departments.length > 0 && (
+        <div className="bg-white rounded-xl border border-[#EDF1F7] overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-[#F7F9FC] border-b border-[#EDF1F7]">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Name
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Category
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Head
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Members
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-[#8F9BB3]">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {departments.map((d) => (
+                <tr
+                  key={d.id}
+                  className="border-b border-[#EDF1F7] last:border-0"
+                >
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/dashboard/departments/${d.id}`}
+                      className="font-medium text-[#222B45] hover:text-primary"
+                    >
+                      {d.name}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${
+                        categoryClass[d.category] || ""
+                      }`}
+                    >
+                      {d.category}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    {d.headOfDepartment || "—"}
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    {d.totalMembers} ({d.unitsCount} units)
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${
+                        statusClass[d.status]
+                      }`}
+                    >
+                      {d.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex gap-1">
+                      <Link
+                        href={`/dashboard/departments/${d.id}`}
+                        className="p-1.5 text-[#8F9BB3] hover:text-primary"
+                        aria-label="View"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Link>
+                      <button
+                        onClick={() => setEditingId(d.id)}
+                        className="p-1.5 text-[#8F9BB3] hover:text-primary"
+                        aria-label="Edit"
+                      >
+                        <SquarePen className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setPendingDelete(d)}
+                        className="p-1.5 text-[#8F9BB3] hover:text-red-600"
+                        aria-label="Delete"
+                      >
+                        <Archive className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <DepartmentFormModal
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
+        department={null}
+      />
+
+      <DepartmentFormModal
+        isOpen={!!editingId}
+        onClose={() => setEditingId(null)}
+        department={editingDetail.data ?? null}
+      />
+
+      <ConfirmDialog
+        isOpen={!!pendingDelete}
+        onClose={() => setPendingDelete(null)}
+        isLoading={isDeleting}
+        title={`Delete department "${pendingDelete?.name ?? ""}"?`}
+        description="This is a superadmin-only action. The department and all unit memberships will be removed."
+        confirmLabel="Delete Department"
+        onConfirm={async () => {
+          if (!pendingDelete) return;
+          await deleteDepartment(pendingDelete.id);
+          setPendingDelete(null);
         }}
-        onSave={handleSaveDepartment}
-        editData={
-          selectedDepartmentForEdit
-            ? {
-                id: selectedDepartmentForEdit,
-                name: DEPARTMENTS.find((d) => d.id === selectedDepartmentForEdit)?.name || "",
-                code: selectedDepartmentForEdit.toUpperCase().substring(0, 3),
-                description:
-                  DEPARTMENTS.find((d) => d.id === selectedDepartmentForEdit)?.description || "",
-                status: DEPARTMENTS.find((d) => d.id === selectedDepartmentForEdit)?.status as
-                  | "Active"
-                  | "Inactive",
-                selectedRoles: ["head", "assistant"],
-              }
-            : undefined
-        }
       />
     </div>
   );

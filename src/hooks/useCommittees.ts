@@ -6,30 +6,33 @@ import { toast } from "sonner";
 import { CommitteesService } from "@/services/committee.service";
 import type {
   ApiProject,
-  ProjectsQueryParams,
   ApiProjectStatus,
   ApiProjectType,
-  UpdateProjectPayload,
+  ProjectsQueryParams,
 } from "@/types/committees-api.types";
 import type {
   Project,
   ProjectFilters,
   ProjectsStats,
 } from "@/types/committees.types";
+import { queryKeys } from "@/lib/query-keys";
 
-// ---------- Transform API Project -> UI Project ----------
+// ─── Helpers ────────────────────────────────────────────────────────────────
 const mapApiProjectToUIProject = (apiProject: ApiProject): Project => {
-  // Map status: "active" -> "Active", "planned" -> "Planned", "completed" -> "Completed"
-  let uiStatus: "Active" | "Planned" | "Completed" = "Planned";
-  if (apiProject.status === "active") uiStatus = "Active";
-  if (apiProject.status === "planned") uiStatus = "Planned";
-  if (apiProject.status === "completed") uiStatus = "Completed";
-  // "archived" is not shown in main list
+  type UiStatus = "Active" | "Planned" | "Completed" | "Archived";
+  const uiStatus: UiStatus =
+    apiProject.status === "active"
+      ? "Active"
+      : apiProject.status === "planned"
+        ? "Planned"
+        : apiProject.status === "completed"
+          ? "Completed"
+          : "Archived";
 
   return {
     id: apiProject.id,
     projectName: apiProject.name,
-    projectType: apiProject.projectType as any, // matches UI types
+    projectType: apiProject.projectType,
     year: apiProject.year,
     committeeSize: apiProject.committeeSize,
     status: uiStatus,
@@ -37,10 +40,11 @@ const mapApiProjectToUIProject = (apiProject: ApiProject): Project => {
     endDate: apiProject.endDate,
     description: apiProject.description,
     progress: apiProject.progressPercent,
+    leadershipCount: apiProject.leadershipCount,
+    leadershipAlerts: apiProject.leadershipAlerts,
   };
 };
 
-// ---------- Helper: Convert UI filters to API params ----------
 const filtersToApiParams = (
   search: string,
   selectedYear: string,
@@ -54,29 +58,21 @@ const filtersToApiParams = (
     page,
     limit,
   };
-  if (selectedYear !== "all") params.year = parseInt(selectedYear);
+  if (selectedYear !== "all") params.year = parseInt(selectedYear, 10);
   if (statusFilter !== "all") {
-    // Map UI status to API status
     if (statusFilter === "Active") params.status = "active";
     if (statusFilter === "Planned") params.status = "planned";
     if (statusFilter === "Completed") params.status = "completed";
+    if (statusFilter === "Archived") params.status = "archived";
   }
   if (typeFilter !== "all") params.projectType = typeFilter as ApiProjectType;
   return params;
 };
 
-export const committeeKeys = {
-  all: ["committees"] as const,
-  lists: () => [...committeeKeys.all, "list"] as const,
-  list: (params: ProjectsQueryParams) =>
-    [...committeeKeys.lists(), params] as const,
-  details: () => [...committeeKeys.all, "detail"] as const,
-  detail: (id: string) => [...committeeKeys.details(), id] as const,
-  stats: () => [...committeeKeys.all, "stats"] as const,
-};
-
+// ─── Hook ──────────────────────────────────────────────────────────────────
 export function useCommittees() {
   const queryClient = useQueryClient();
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedYear, setSelectedYear] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -90,7 +86,6 @@ export function useCommittees() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  // Build API params
   const apiParams = useMemo(
     () =>
       filtersToApiParams(
@@ -104,29 +99,33 @@ export function useCommittees() {
     [searchQuery, selectedYear, statusFilter, typeFilter, currentPage],
   );
 
-  // Query: list of projects
   const {
     data: projectsData,
     isLoading,
-    refetch,
   } = useQuery({
-    queryKey: committeeKeys.list(apiParams),
+    queryKey: queryKeys.committees.list(
+      apiParams as unknown as Record<string, unknown>,
+    ),
     queryFn: () => CommitteesService.getProjects(apiParams),
-    staleTime: 5 * 60 * 1000,
   });
 
-  // Query: stats
   const { data: statsData } = useQuery({
-    queryKey: committeeKeys.stats(),
+    queryKey: queryKeys.committees.overview(),
     queryFn: () => CommitteesService.getStats(),
-    staleTime: 10 * 60 * 1000,
   });
 
-  // Transform projects to UI format
   const projects: Project[] = useMemo(() => {
-    if (!projectsData?.data) return [];
-    return projectsData.data.map(mapApiProjectToUIProject);
+    if (!projectsData) return [];
+    return projectsData.map(mapApiProjectToUIProject);
   }, [projectsData]);
+
+  // Client-side pagination (backend returns plain array)
+  const totalItems = projects.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const pageItems = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return projects.slice(start, start + pageSize);
+  }, [projects, currentPage, pageSize]);
 
   const stats: ProjectsStats = {
     activeProjects: statsData?.activeProjects ?? 0,
@@ -135,32 +134,30 @@ export function useCommittees() {
     archivedProjects: statsData?.archivedProjects ?? 0,
   };
 
-  // Pagination info
-  const totalItems = projectsData?.total ?? 0;
-  const totalPages = projectsData?.totalPages ?? 1;
-
-  // Mutations
+  // ─── Mutations ────────────────────────────────────────────────────────────
   const createMutation = useMutation({
     mutationFn: (project: Project) => {
-      // Convert UI project to API payload
       const payload = {
         name: project.projectName,
-        projectType: project.projectType as ApiProjectType,
+        projectType: project.projectType,
         year: project.year,
         description: project.description,
         startDate: project.startDate,
         endDate: project.endDate,
         status:
           project.status === "Active"
-            ? "active"
-            : ("planned" as ApiProjectStatus),
+            ? ("active" as ApiProjectStatus)
+            : project.status === "Planned"
+              ? ("planned" as ApiProjectStatus)
+              : project.status === "Completed"
+                ? ("completed" as ApiProjectStatus)
+                : ("archived" as ApiProjectStatus),
       };
       return CommitteesService.createProject(payload);
     },
     onSuccess: () => {
       toast.success("Project created");
-      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.all() });
       setIsCreateModalOpen(false);
     },
     onError: (error: any) =>
@@ -169,10 +166,10 @@ export function useCommittees() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<Project> }) => {
-      const payload: UpdateProjectPayload = {};
+      const payload: Record<string, unknown> = {};
       if (data.projectName !== undefined) payload.name = data.projectName;
       if (data.projectType !== undefined)
-        payload.projectType = data.projectType as ApiProjectType;
+        payload.projectType = data.projectType;
       if (data.year !== undefined) payload.year = data.year;
       if (data.description !== undefined)
         payload.description = data.description;
@@ -184,14 +181,15 @@ export function useCommittees() {
             ? "active"
             : data.status === "Planned"
               ? "planned"
-              : "completed";
+              : data.status === "Completed"
+                ? "completed"
+                : "archived";
       }
-      return CommitteesService.updateProject(id, payload);
+      return CommitteesService.updateProject(id, payload as any);
     },
     onSuccess: () => {
       toast.success("Project updated");
-      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.all() });
       setIsEditModalOpen(false);
     },
     onError: (error: any) =>
@@ -201,9 +199,8 @@ export function useCommittees() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => CommitteesService.deleteProject(id),
     onSuccess: () => {
-      toast.success("Project archived/deleted");
-      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+      toast.success("Project deleted");
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.all() });
       setIsEditModalOpen(false);
     },
     onError: (error: any) =>
@@ -214,14 +211,13 @@ export function useCommittees() {
     mutationFn: (id: string) => CommitteesService.completeProject(id),
     onSuccess: () => {
       toast.success("Project marked as completed");
-      queryClient.invalidateQueries({ queryKey: committeeKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: committeeKeys.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.committees.all() });
     },
     onError: (error: any) =>
       toast.error(error?.message || "Failed to mark as completed"),
   });
 
-  // Wrapper functions for the UI
+  // ─── Adapters ─────────────────────────────────────────────────────────────
   const createProject = (project: Project) => createMutation.mutate(project);
   const updateProject = ({
     id,
@@ -233,7 +229,7 @@ export function useCommittees() {
   const deleteProject = (id: string) => deleteMutation.mutate(id);
   const completeProject = (id: string) => completeMutation.mutate(id);
 
-  // Reset page when filters change
+  // ─── Filter setters that reset pagination ─────────────────────────────────
   const handleSetSearchQuery = (query: string) => {
     setSearchQuery(query);
     setCurrentPage(1);
@@ -252,11 +248,9 @@ export function useCommittees() {
   };
 
   return {
-    // Data
-    projects,
+    projects: pageItems,
     stats,
     isLoading,
-    // Filters
     searchQuery,
     setSearchQuery: handleSetSearchQuery,
     selectedYear,
@@ -267,7 +261,6 @@ export function useCommittees() {
     setTypeFilter: handleSetTypeFilter,
     showFilters,
     setShowFilters,
-    // UI State
     openMenuId,
     setOpenMenuId,
     isCreateModalOpen,
@@ -278,12 +271,10 @@ export function useCommittees() {
     setSelectedProject,
     viewMode,
     setViewMode,
-    // Actions
     createProject,
     updateProject,
     deleteProject,
     completeProject,
-    // Pagination (optional, you might need to wire up)
     currentPage,
     setPage: setCurrentPage,
     totalPages,

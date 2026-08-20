@@ -1,387 +1,375 @@
 "use client";
 
+/**
+ * page.tsx — Unit Management (list)
+ */
+
+import { useState } from "react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
 import {
-  BadgeAlert,
-  Check,
-  Eye,
-  Filter,
   Grid3x3,
-  List,
-  Minus,
   Search,
-  SquarePen,
-  TrendingUp,
+  Plus,
   Users,
-  UserPlus,
+  CheckCircle,
+  AlertTriangle,
+  Archive,
+  Eye,
+  SquarePen,
+  List,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useUnits } from "@/hooks/useUnits";
+import { UnitsService } from "@/services/units.service";
+import type {
+  UnitDetailResponseDto,
+  UnitOverviewResponseDto,
+} from "@/types/units-api.types";
+import UnitFormModal from "@/components/dashboard/units/UnitFormModal";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import CreateUnitModal from "@/components/dashboard/units/CreateUnitModal";
-import styles from "@/styles/units.module.css";
+import { queryKeys } from "@/lib/query-keys";
 
-type UnitCategory = "Administrative" | "Ministry" | "Support" | "Outreach";
-type UnitStatus = "Active" | "Attention";
-
-interface UnitCard {
-  id: string;
-  name: string;
-  coordinator: string;
-  description: string;
-  category: UnitCategory;
-  status: UnitStatus;
-  totalMembers: number;
-  activeMembers: number;
-  inactiveMembers: number;
-  alertLabel: string;
-  alertTone: "success" | "warning";
-  trend: "steady" | "up";
-}
-
-interface StatCard {
-  label: string;
-  value: number;
-  icon: typeof Grid3x3;
-  iconTone: "blue" | "green" | "orange" | "purple";
-}
-
-const STAT_CARDS: StatCard[] = [
-  { label: "Total Units", value: 8, icon: Grid3x3, iconTone: "blue" },
-  { label: "Total Members", value: 197, icon: Users, iconTone: "green" },
-  { label: "Leadership Alerts", value: 7, icon: BadgeAlert, iconTone: "orange" },
-  { label: "Active Units", value: 8, icon: Check, iconTone: "purple" },
-];
-
-const UNITS: UnitCard[] = [
-  {
-    id: "teaching",
-    name: "Teaching Unit",
-    coordinator: "Brother Matthew King",
-    description: "Responsible for teaching ministries, Sunday School, and Bible study classes",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 28,
-    activeMembers: 26,
-    inactiveMembers: 2,
-    alertLabel: "2 leadership positions need attention",
-    alertTone: "warning",
-    trend: "up",
-  },
-  {
-    id: "media",
-    name: "Media Team",
-    coordinator: "Sister Rachel Adams",
-    description: "Handles audio/visual, live streaming, and digital content creation",
-    category: "Support",
-    status: "Active",
-    totalMembers: 15,
-    activeMembers: 15,
-    inactiveMembers: 0,
-    alertLabel: "All leadership positions current",
-    alertTone: "success",
-    trend: "up",
-  },
-  {
-    id: "welfare",
-    name: "Welfare Unit",
-    coordinator: "Sister Grace Wilson",
-    description: "Member care, hospital visits, and compassionate ministry",
-    category: "Support",
-    status: "Active",
-    totalMembers: 22,
-    activeMembers: 20,
-    inactiveMembers: 2,
-    alertLabel: "1 leadership position needs attention",
-    alertTone: "warning",
-    trend: "steady",
-  },
-  {
-    id: "protocol",
-    name: "Protocol Unit",
-    coordinator: "Brother David Lee",
-    description: "Event planning, ushering, and church protocol management",
-    category: "Administrative",
-    status: "Active",
-    totalMembers: 18,
-    activeMembers: 17,
-    inactiveMembers: 1,
-    alertLabel: "All leadership positions current",
-    alertTone: "success",
-    trend: "steady",
-  },
-  {
-    id: "outreach",
-    name: "Outreach Unit",
-    coordinator: "Brother James Parker",
-    description: "Evangelism, community outreach, and missionary activities",
-    category: "Outreach",
-    status: "Active",
-    totalMembers: 35,
-    activeMembers: 32,
-    inactiveMembers: 3,
-    alertLabel: "1 leadership position needs attention",
-    alertTone: "warning",
-    trend: "up",
-  },
-  {
-    id: "music",
-    name: "Music Ministry",
-    coordinator: "Sister Mary Johnson",
-    description: "Choir, instrumentalists, and worship music coordination",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 42,
-    activeMembers: 40,
-    inactiveMembers: 2,
-    alertLabel: "All leadership positions current",
-    alertTone: "success",
-    trend: "up",
-  },
-  {
-    id: "finance",
-    name: "Finance Unit",
-    coordinator: "Brother Thomas Chen",
-    description: "Financial management, accounting, and treasury functions",
-    category: "Administrative",
-    status: "Active",
-    totalMembers: 12,
-    activeMembers: 12,
-    inactiveMembers: 0,
-    alertLabel: "All leadership positions current",
-    alertTone: "success",
-    trend: "steady",
-  },
-  {
-    id: "youth",
-    name: "Youth Ministry",
-    coordinator: "Sister Emily Davis",
-    description: "Youth programs, mentorship, and young adult activities",
-    category: "Ministry",
-    status: "Active",
-    totalMembers: 25,
-    activeMembers: 23,
-    inactiveMembers: 2,
-    alertLabel: "3 leadership positions need attention",
-    alertTone: "warning",
-    trend: "up",
-  },
-];
-
-const CATEGORY_STYLES: Record<UnitCategory, string> = {
-  Administrative: styles.categoryAdmin,
-  Ministry: styles.categoryMinistry,
-  Support: styles.categorySupport,
-  Outreach: styles.categoryOutreach,
-};
+const statusClass = {
+  active: "bg-green-50 text-green-700 border-green-200",
+  archived: "bg-slate-50 text-slate-600 border-slate-200",
+} as const;
 
 export default function UnitsPage() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const {
+    units,
+    stats,
+    isLoading,
+    filters,
+    setFilters,
+    clearFilters,
+    activeFilterCount,
+    deleteUnit,
+    isDeleting,
+  } = useUnits();
+
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedUnitForEdit, setSelectedUnitForEdit] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] =
+    useState<UnitOverviewResponseDto | null>(null);
 
-  const filteredUnits = useMemo(() => {
-    const normalized = searchTerm.trim().toLowerCase();
-
-    if (!normalized) return UNITS;
-
-    return UNITS.filter((unit) => {
-      return [unit.name, unit.coordinator, unit.description, unit.category]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized);
-    });
-  }, [searchTerm]);
-
-  const handleSaveUnit = (data: any) => {
-    console.log("New unit created:", data);
-    // TODO: Send to API when backend is ready
-  };
+  const editingDetail = useQuery<UnitDetailResponseDto | null>({
+    queryKey: editingId ? queryKeys.units.detail(editingId) : ["units", "noop"],
+    queryFn: () =>
+      editingId ? UnitsService.getUnitById(editingId) : Promise.resolve(null),
+    enabled: !!editingId,
+  });
 
   return (
-    <div className={styles.page}>
-      <div className={styles.headerRow}>
-        <div className={styles.headerCopy}>
-          <h1 className={styles.pageTitle}>Unit Management</h1>
-          <p className={styles.pageSubtitle}>Manage all church units and their operations</p>
+    <div className="space-y-6 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-[#222B45] flex items-center gap-2">
+            <Grid3x3 className="w-6 h-6 text-primary" />
+            Unit Management
+          </h1>
+          <p className="text-sm text-[#8F9BB3] mt-1">
+            Manage all church units and their operations
+          </p>
         </div>
-
         <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={() => setCreateOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90"
         >
-          <UserPlus width={18} height={18} />
-          Add New Unit
+          <Plus className="w-4 h-4" />
+          New Unit
         </button>
       </div>
 
-      <section className={styles.statsGrid} aria-label="Unit summary stats">
-        {STAT_CARDS.map((stat) => {
-          const Icon = stat.icon;
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <Grid3x3 className="w-5 h-5 text-primary mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Total Units</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.totalUnits}
+          </p>
+        </article>
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <CheckCircle className="w-5 h-5 text-green-600 mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Active Units</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.activeUnits}
+          </p>
+        </article>
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <Users className="w-5 h-5 text-blue-600 mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Total Members</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.totalMembers}
+          </p>
+        </article>
+        <article className="bg-white rounded-xl border border-[#EDF1F7] p-4">
+          <AlertTriangle className="w-5 h-5 text-orange-600 mb-2" />
+          <p className="text-xs text-[#8F9BB3]">Leadership Alerts</p>
+          <p className="text-2xl font-semibold text-[#222B45]">
+            {stats.leadershipAlerts}
+          </p>
+        </article>
+      </div>
 
-          return (
-            <article key={stat.label} className={styles.statCard}>
-              <div className={styles.statMeta}>
-                <p className={styles.statLabel}>{stat.label}</p>
-                <p className={styles.statValue}>{stat.value}</p>
-              </div>
-              <div className={`${styles.statIconBox} ${styles[`statIcon${stat.iconTone}`]}`}>
-                <Icon width={24} height={24} />
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className={styles.toolbar} aria-label="Units search and filters">
-        <label className={styles.searchWrap}>
-          <Search className={styles.searchIcon} width={18} height={18} aria-hidden="true" />
+      <div className="bg-white rounded-xl border border-[#EDF1F7] p-4 flex flex-wrap items-center gap-3">
+        <label className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8F9BB3]" />
           <input
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            className={styles.searchInput}
-            placeholder="Search units or coordinators..."
-            aria-label="Search units or coordinators"
+            value={filters.search}
+            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            placeholder="Search units..."
+            className="w-full pl-10 pr-3 py-2 border border-[#EDF1F7] rounded-lg"
           />
         </label>
-
-        <div className={styles.viewToggle} role="group" aria-label="View mode">
+        <select
+          value={filters.status}
+          onChange={(e) =>
+            setFilters({ ...filters, status: e.target.value as any })
+          }
+          className="px-3 py-2 border border-[#EDF1F7] rounded-lg"
+        >
+          <option value="all">All status</option>
+          <option value="active">Active</option>
+          <option value="archived">Archived</option>
+        </select>
+        {activeFilterCount > 0 && (
           <button
-            type="button"
-            className={`${styles.viewButton} ${viewMode === "grid" ? styles.viewButtonActive : ""}`}
-            aria-pressed={viewMode === "grid"}
+            onClick={clearFilters}
+            className="px-3 py-2 text-sm text-[#8F9BB3] hover:text-[#222B45]"
+          >
+            Clear ({activeFilterCount})
+          </button>
+        )}
+        <div className="flex gap-1 ml-auto">
+          <button
             onClick={() => setViewMode("grid")}
             aria-label="Grid view"
+            className={`p-2 rounded ${viewMode === "grid" ? "bg-primary text-white" : "text-[#8F9BB3]"}`}
           >
-            <Grid3x3 width={18} height={18} />
+            <Grid3x3 className="w-4 h-4" />
           </button>
           <button
-            type="button"
-            className={`${styles.viewButton} ${viewMode === "list" ? styles.viewButtonActive : ""}`}
-            aria-pressed={viewMode === "list"}
             onClick={() => setViewMode("list")}
             aria-label="List view"
+            className={`p-2 rounded ${viewMode === "list" ? "bg-primary text-white" : "text-[#8F9BB3]"}`}
           >
-            <List width={18} height={18} />
+            <List className="w-4 h-4" />
           </button>
         </div>
+      </div>
 
-        <button type="button" className={styles.filterButton}>
-          <Filter width={18} height={18} />
-          Filters
-        </button>
-      </section>
+      {isLoading && (
+        <div className="text-center py-12 text-[#8F9BB3]">
+          Loading units...
+        </div>
+      )}
 
-      <section
-        className={`${styles.cardsGrid} ${viewMode === "list" ? styles.cardsGridList : ""}`}
-        aria-label="Units list"
-      >
-        {filteredUnits.map((unit) => {
-          const cardClasses = [styles.unitCard, viewMode === "list" ? styles.unitCardList : ""]
-            .filter(Boolean)
-            .join(" ");
+      {!isLoading && units.length === 0 && (
+        <div className="text-center py-12 bg-white rounded-xl border border-[#EDF1F7]">
+          <Grid3x3 className="w-12 h-12 text-[#8F9BB3] mx-auto mb-3" />
+          <p className="text-[#222B45] font-medium">No units found</p>
+          <p className="text-sm text-[#8F9BB3] mt-1">
+            {activeFilterCount > 0
+              ? "Try clearing filters"
+              : "Create your first unit to get started"}
+          </p>
+        </div>
+      )}
 
-          return (
-            <article key={unit.id} className={cardClasses}>
-              <div className={styles.cardTop}>
-                <div className={styles.cardIdentity}>
-                  <div className={styles.cardIconBox}>
-                    <Grid3x3 width={22} height={22} />
+      {!isLoading && viewMode === "grid" && units.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {units.map((u) => (
+            <article
+              key={u.id}
+              className="bg-white rounded-xl border border-[#EDF1F7] p-5 hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Grid3x3 className="w-5 h-5 text-primary" />
                   </div>
-
-                  <div className={styles.cardHeadingBlock}>
-                    <h2 className={styles.cardTitle}>{unit.name}</h2>
-                    <p className={styles.cardCoordinator}>{unit.coordinator}</p>
+                  <div>
+                    <h3 className="font-semibold text-[#222B45]">{u.name}</h3>
+                    {u.code && (
+                      <p className="text-xs text-[#8F9BB3]">{u.code}</p>
+                    )}
                   </div>
                 </div>
-
-                <div className={styles.cardTrend} aria-hidden="true">
-                  {unit.trend === "up" ? <TrendingUp width={18} height={18} /> : <MinusIcon />}
-                </div>
-              </div>
-
-              <p className={styles.cardDescription}>{unit.description}</p>
-
-              <div className={styles.badgeRow}>
-                <span className={`${styles.badge} ${CATEGORY_STYLES[unit.category]}`}>
-                  {unit.category}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${statusClass[u.status]}`}
+                >
+                  {u.status === "active" ? "Active" : "Archived"}
                 </span>
-                <span className={`${styles.badge} ${styles.statusBadge}`}>{unit.status}</span>
               </div>
 
-              <div className={styles.membersRow}>
-                <div className={styles.memberBlock}>
-                  <span className={styles.metricLabel}>Members</span>
-                  <span className={styles.metricSubLabel}>{unit.activeMembers} active</span>
+              {u.description && (
+                <p className="text-sm text-[#8F9BB3] mt-3 line-clamp-2">
+                  {u.description}
+                </p>
+              )}
+
+              <div className="grid grid-cols-3 gap-2 mt-4 text-center">
+                <div className="bg-[#F7F9FC] rounded-lg p-2">
+                  <p className="text-xs text-[#8F9BB3]">Total</p>
+                  <p className="text-lg font-semibold">{u.totalMembers}</p>
                 </div>
-                <div className={styles.memberTotals}>
-                  <strong>{unit.totalMembers} total</strong>
-                  <span>{unit.inactiveMembers} inactive</span>
+                <div className="bg-[#F7F9FC] rounded-lg p-2">
+                  <p className="text-xs text-[#8F9BB3]">Active</p>
+                  <p className="text-lg font-semibold">{u.activeMembers}</p>
+                </div>
+                <div className="bg-[#F7F9FC] rounded-lg p-2">
+                  <p className="text-xs text-[#8F9BB3]">Inactive</p>
+                  <p className="text-lg font-semibold">{u.inactiveMembers}</p>
                 </div>
               </div>
 
-              <div
-                className={`${styles.alertBox} ${
-                  unit.alertTone === "success" ? styles.alertSuccess : styles.alertWarning
-                }`}
-              >
-                {unit.alertTone === "success" ? (
-                  <Check width={16} height={16} />
-                ) : (
-                  <BadgeAlert width={16} height={16} />
-                )}
-                <span>{unit.alertLabel}</span>
-              </div>
+              {u.coordinator && (
+                <p className="text-xs text-[#8F9BB3] mt-3">
+                  Coordinator:{" "}
+                  <span className="font-medium">{u.coordinator}</span>
+                </p>
+              )}
 
-              <div className={styles.actionsRow}>
-                <Link href={`/dashboard/units/${unit.id}`} className={styles.actionButton}>
-                  <Eye width={16} height={16} />
+              <div className="flex items-center gap-2 mt-4">
+                <Link
+                  href={`/dashboard/units/${u.id}`}
+                  className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 text-sm border border-[#EDF1F7] rounded-lg hover:bg-[#F7F9FC]"
+                >
+                  <Eye className="w-4 h-4" />
                   View
                 </Link>
-                <button 
-                  type="button" 
-                  className={styles.actionButton}
-                  onClick={() => {
-                    setSelectedUnitForEdit(unit.id);
-                    setIsCreateModalOpen(true);
-                  }}
+                <button
+                  type="button"
+                  onClick={() => setEditingId(u.id)}
+                  className="px-3 py-2 text-sm border border-[#EDF1F7] rounded-lg hover:bg-[#F7F9FC] inline-flex items-center gap-1"
+                  aria-label={`Edit ${u.name}`}
                 >
-                  <SquarePen width={16} height={16} />
-                  Edit
+                  <SquarePen className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(u)}
+                  className="px-3 py-2 text-sm border border-red-200 text-red-600 rounded-lg hover:bg-red-50 inline-flex items-center gap-1"
+                  aria-label={`Delete ${u.name}`}
+                >
+                  <Archive className="w-4 h-4" />
                 </button>
               </div>
             </article>
-          );
-        })}
-      </section>
+          ))}
+        </div>
+      )}
 
-      {filteredUnits.length === 0 && (
-        <div className={styles.emptyState}>
-          <p className={styles.emptyTitle}>No units found</p>
-          <p className={styles.emptyText}>Try a different search term or clear the current query.</p>
+      {!isLoading && viewMode === "list" && units.length > 0 && (
+        <div className="bg-white rounded-xl border border-[#EDF1F7] overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-[#F7F9FC] border-b border-[#EDF1F7]">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Name
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Members
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Coordinator
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-[#8F9BB3]">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-right text-xs font-semibold text-[#8F9BB3]">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {units.map((u) => (
+                <tr
+                  key={u.id}
+                  className="border-b border-[#EDF1F7] last:border-0"
+                >
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/dashboard/units/${u.id}`}
+                      className="font-medium text-[#222B45] hover:text-primary"
+                    >
+                      {u.name}
+                    </Link>
+                    {u.code && (
+                      <p className="text-xs text-[#8F9BB3]">{u.code}</p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    {u.totalMembers} ({u.activeMembers} active)
+                  </td>
+                  <td className="px-4 py-3 text-sm">
+                    {u.coordinator || "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${statusClass[u.status]}`}
+                    >
+                      {u.status === "active" ? "Active" : "Archived"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex gap-1">
+                      <Link
+                        href={`/dashboard/units/${u.id}`}
+                        className="p-1.5 text-[#8F9BB3] hover:text-primary"
+                        aria-label="View"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Link>
+                      <button
+                        onClick={() => setEditingId(u.id)}
+                        className="p-1.5 text-[#8F9BB3] hover:text-primary"
+                        aria-label="Edit"
+                      >
+                        <SquarePen className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setPendingDelete(u)}
+                        className="p-1.5 text-[#8F9BB3] hover:text-red-600"
+                        aria-label="Delete"
+                      >
+                        <Archive className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
       <CreateUnitModal
-        isOpen={isCreateModalOpen}
-        onClose={() => {
-          setIsCreateModalOpen(false);
-          setSelectedUnitForEdit(null);
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
+      />
+
+      <UnitFormModal
+        isOpen={!!editingId}
+        onClose={() => setEditingId(null)}
+        unit={editingDetail.data ?? null}
+      />
+
+      <ConfirmDialog
+        isOpen={!!pendingDelete}
+        onClose={() => setPendingDelete(null)}
+        isLoading={isDeleting}
+        title={`Delete unit "${pendingDelete?.name ?? ""}"?`}
+        description="This is a superadmin-only action. The unit and its memberships will be removed."
+        confirmLabel="Delete Unit"
+        onConfirm={async () => {
+          if (!pendingDelete) return;
+          await deleteUnit(pendingDelete.id);
+          setPendingDelete(null);
         }}
-        onSave={handleSaveUnit}
-        editData={selectedUnitForEdit ? {
-          id: selectedUnitForEdit,
-          name: UNITS.find(u => u.id === selectedUnitForEdit)?.name || "",
-          code: selectedUnitForEdit.toUpperCase().substring(0, 3),
-          description: UNITS.find(u => u.id === selectedUnitForEdit)?.description || "",
-          status: UNITS.find(u => u.id === selectedUnitForEdit)?.status as "Active" | "Inactive",
-          selectedRoles: ["head", "assistant"],
-        } : undefined}
       />
     </div>
   );
-}
-
-function MinusIcon() {
-  return <Minus width={18} height={18} className={styles.mutedIcon} />;
 }
