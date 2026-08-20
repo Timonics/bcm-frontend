@@ -9,8 +9,6 @@ import type {
   ClassType,
   ClassBatchOverviewDto,
   ClassBatchDetailDto,
-  ClassBatchMemberDto,
-  ClassBatchLeadershipDto,
   ClassOverviewResponseDto,
   CreateClassBatchDto,
   UpdateClassBatchDto,
